@@ -52,20 +52,13 @@ public class Student {
     }
 
     public char getLetterGrade() {
-        switch ((int) avgScore() / 10) {
-            case 10:
-            case 9:
-                return 'A';
-            case 8:
-                return 'B';
-            case 7:
-                return 'C';
-            case 6:
-            case 5:
-                return 'D';
-            default:
-                return 'F';
-        }
+        return switch ((int) avgScore() / 10) {
+            case 10, 9 -> 'A';
+            case 8 -> 'B';
+            case 7 -> 'C';
+            case 6, 5 -> 'D';
+            default -> 'F';
+        };
     }
 
     public void displayInfo() {
