@@ -8,15 +8,19 @@ public class Student {
     private String name;
     private int subjects;
     private float[] grades;
+    private float average;
 
     public Student(String studentID, String name, int subjects) {
         this.studentID = studentID;
         this.name = name;
         this.subjects = subjects;
         this.grades = new float[subjects];
+        
         for (int i = 0; i < subjects; i++) {
             this.grades[i] = -1;
         }
+        
+        this.average = -1;
     }
 
     public String getStudentID() {
@@ -35,6 +39,10 @@ public class Student {
     }
 
     public float avgScore() {
+        
+        if (average != -1)
+            return average;
+        
         int counter = 0;
         float sum = 0;
 
@@ -50,7 +58,24 @@ public class Student {
         }
         return sum / counter;
     }
+    
+    public float avgScore(boolean check){
+        int counter = 0;
+        float sum = 0;
 
+        for (float grade : grades) {
+            if (grade != -1) {
+                sum += grade;
+                counter++;
+            }
+        }
+
+        if (counter == 0) {
+            return 0;
+        }
+        return sum / counter;
+    }
+    
     public char getLetterGrade() {
         return switch ((int) avgScore() / 10) {
             case 10, 9 -> 'A';
@@ -59,6 +84,10 @@ public class Student {
             case 6, 5 -> 'D';
             default -> 'F';
         };
+    }
+    
+    public void setAverage(float average) {
+        this.average = average;
     }
 
     public void displayInfo() {

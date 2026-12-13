@@ -1,27 +1,31 @@
 package com.mycompany.problem1;
 
-public class StudentManager {
-    private Student[] students = new Student[100];
-    private static int numberStudents = 0;
+import java.util.ArrayList;
 
+public class StudentManager {
+    
+    private ArrayList<Student> students = new ArrayList<>();
+    
+    private static int numberStudents = 0;
+    
     public static int getNumberStudents() {
         return numberStudents;
     }
 
     public void addStudent(String id, String name, int subjects) {
-        if (numberStudents >= students.length) {
+        if (numberStudents >= 100) {
             System.out.println("Can't add more students (Limit 100)!");
             return;
         }
-        students[numberStudents] = new Student(id, name, subjects);
+        students.add(numberStudents, new Student(id, name, subjects));
         numberStudents++;
         System.out.println("Student added successfully!");
     }
 
     public void enterGrades(String id) {
         for (int i = 0; i < numberStudents; i++) {
-            if (students[i].getStudentID().equals(id)) {
-                students[i].setGrades();
+            if (students.get(i).getStudentID().equals(id)) {
+                students.get(i).setGrades();
                 System.out.println("Grades saved successfully!");
                 return;
             }
@@ -30,13 +34,16 @@ public class StudentManager {
     }
 
     public void calculateAllAverages() {
+        
         if (numberStudents == 0) {
             System.out.println("No students added yet. Add one!");
             return;
         }
+        
         for (int i = 0; i < numberStudents; i++) {
-            students[i].avgScore();
+            students.get(i).setAverage(students.get(i).avgScore(true));
         }
+        
         System.out.println("Averages calculated for all students!");
     }
 
@@ -47,16 +54,16 @@ public class StudentManager {
         }
         System.out.println("--- All Students ---");
         for (int i = 0; i < numberStudents; i++) {
-            students[i].displayInfo();
+            students.get(i).displayInfo();
             System.out.println("--------------------");
         }
     }
 
     public void searchStudent(String id) {
         for (int i = 0; i < numberStudents; i++) {
-            if (students[i].getStudentID().equals(id)) {
-                System.out.println("Student Found:");
-                students[i].displayInfo();
+            if (students.get(i).getStudentID().equals(id)) {
+                System.out.println("Student Found: ");
+                students.get(i).displayInfo();
                 return;
             }
         }
