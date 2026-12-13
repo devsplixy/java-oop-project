@@ -1,4 +1,4 @@
-package problem2;
+package com.mycompany.problem2;
 
 import java.util.Scanner;
 
@@ -116,7 +116,8 @@ public class RentalManager {
     public static void listVehicles() {
         System.out.println("--- Vehicle List ---");
         for (Vehicle vehicle : vehicles) {
-            System.out.println(vehicle);
+            if (vehicle != null)
+                System.out.println(vehicle);
         }
     }
 
@@ -124,7 +125,8 @@ public class RentalManager {
     public static void listCustomers() {
         System.out.println("--- Customer List ---");
         for (Customer customer : customers) {
-            System.out.println(customer);
+            if (customer != null)
+                System.out.println(customer);
         }
     }
 

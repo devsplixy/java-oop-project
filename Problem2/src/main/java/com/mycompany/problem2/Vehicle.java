@@ -1,4 +1,4 @@
-package problem2;
+package com.mycompany.problem2;
 
 public abstract class Vehicle implements Rentable {
 

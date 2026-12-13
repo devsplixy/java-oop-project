@@ -1,11 +1,11 @@
-package problem2;
+package com.mycompany.problem2;
 
 import java.util.Scanner;
 
-public class Main {
+public class Problem2 {
 
     public static void clearScreen() {
-        System.out.println("---------------------------------------");
+        System.out.print("\n================================\n");
     }
 
     public static void main(String[] args) {
@@ -14,8 +14,14 @@ public class Main {
 
         while(true) {
 
-            System.out.println("\n   ======= Vehicle Rental System =======");
-            System.out.println("[1] Add new Car         [5] List all vehicles\n[2] Add new Bike        [6] List all customers\n[3] Add new Bus         [7] Rent a vehicle\n[4] Add new Customer    [8] Return a vehicle\n[0] Exit");
+            System.out.println("            -----------------------------");
+            System.out.println("                Vehicle Rental System");
+            System.out.println("            -----------------------------\n");
+            System.out.println("    [1] Add new Car         [2] Add new Bike");
+            System.out.println("    [3] Add new Bus         [4] Add new Customer");
+            System.out.println("    [5] List all vehicles   [6] List all customers");
+            System.out.println("    [7] Rent a vehicle      [8] Return a vehicle");
+            System.out.println("                    [0] Exit");
             System.out.print("\nChoose an option: ");
             int userOption = input.nextInt();
             input.nextLine();

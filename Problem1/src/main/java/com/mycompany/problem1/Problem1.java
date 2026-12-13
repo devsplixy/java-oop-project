@@ -47,7 +47,7 @@ public class Problem1 {
     }
     
     public static void clearScreen() {
-        System.out.println("\n#########################################\n");
+        System.out.print("\n#########################################\n");
     }
     public static void main(String[] args) throws InterruptedException {
         while (true) {
