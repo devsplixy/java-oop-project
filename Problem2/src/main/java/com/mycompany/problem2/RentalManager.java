@@ -1,16 +1,13 @@
 package com.mycompany.problem2;
 
-import java.util.Scanner;
-
 public class RentalManager {
 
     private static Vehicle[] vehicles = new Vehicle[100];
     private static Customer[] customers = new Customer[100];
     private static int vehicleCount = 0;
     private static int customerCount = 0;
-    private static double totalRentals;
+    private static double totalRentals = 0;
 
-    // Search methods
     public static Vehicle searchVehicleID(String id) {
         for (int i = 0; i < vehicleCount; i++) {
             if ((vehicles[i].getVehicleID()).equals(id)) {
@@ -31,159 +28,144 @@ public class RentalManager {
         return null;
     }
 
-    // Option: 1, 2, 3
-    public static void addVehicle(int userOption, Scanner input) {
-       if (vehicleCount >= vehicles.length) {
-           System.out.println("Error: maximum cars have been reached.");
-       }
-        else {
-            switch (userOption) {
-                // Car (option 1)
-                case 1: {
-                    System.out.print("Enter Car ID: ");
-                    String vehicleID = input.next();
-                    input.nextLine();
-                    System.out.print("Enter Model: ");
-                    String modelName = input.nextLine();
-                    System.out.print("Enter Base Price Per Day: EGP");
-                    double baseRentalPricePerDay = input.nextDouble();
-                    System.out.print("Enter Number of Seats: ");
-                    int numberOfSeats = input.nextInt();
-
-                    vehicles[vehicleCount] = new Car(vehicleID, modelName, baseRentalPricePerDay, numberOfSeats);
-                    System.out.println("Car added successfully!");
-                    break;
-                }
-
-                // Bike (option 2)
-                case 2: {
-                    System.out.print("Enter Bike ID: ");
-                    String vehicleID = input.next();
-                    input.nextLine();
-                    System.out.print("Enter Model: ");
-                    String modelName = input.nextLine();
-                    System.out.print("Enter Base Price Per Day: EGP");
-                    double baseRentalPricePerDay = input.nextDouble();
-
-                    vehicles[vehicleCount] = new Bike(vehicleID, modelName, baseRentalPricePerDay);
-                    System.out.println("\nBike added successfully!");
-                    break;
-                }
-
-                // Bus (option 3)
-                case 3: {
-                    System.out.print("Enter Bus ID: ");
-                    String vehicleID = input.next();
-                    input.nextLine();
-                    System.out.print("Enter Model: ");
-                    String modelName = input.nextLine();
-                    System.out.print("Enter Base Price Per Day: EGP");
-                    double baseRentalPricePerDay = input.nextDouble();
-                    System.out.print("Enter Capacity: ");
-                    int passengerCapacity = input.nextInt();
-
-                    vehicles[vehicleCount] = new Bus(vehicleID, modelName, baseRentalPricePerDay, passengerCapacity);
-                    System.out.println("\nBus added successfully!");
-                    break;
-                }
-            }
-
-           vehicleCount++;
-       }
-    }
-
-    // Option: 4
-    public static void addCustomer(Scanner input) {
-        if (customerCount > customers.length) {
-            System.out.println("Error: maximum customers have been reached.");
+    public static void addCar(String vehicleID, String modelName, double baseRentalPricePerDay, int numberOfSeats) {
+        if (vehicleCount >= vehicles.length) {
+            System.out.println("\nCan't add more vehicles (Limit 100)!");
+            return;
         }
-        else {
-            System.out.print("Enter Customer ID: ");
-            String customerID = input.next();
-            input.nextLine();
-            System.out.print("Enter Customer Name: ");
-            String name = input.nextLine();
-            System.out.print("Enter Customer Phone: ");
-            String phoneNumber = input.next();
-
-            customers[customerCount] = new Customer(customerID, name, phoneNumber);
-            System.out.println("\nCustomer added successfully!");
-            customerCount++;
-        }
-    }
-
-    // Option: 5
-    public static void listVehicles() {
-        System.out.println("--- Vehicle List ---");
-        for (Vehicle vehicle : vehicles) {
-            if (vehicle != null)
-                System.out.println(vehicle);
-        }
-    }
-
-    // Option: 6
-    public static void listCustomers() {
-        System.out.println("--- Customer List ---");
-        for (Customer customer : customers) {
-            if (customer != null)
-                System.out.println(customer);
-        }
-    }
-
-    // Option: 7
-    public static void rentVehicle(Scanner input) {
-        System.out.print("Enter Vehicle ID to rent: ");
-        String vehicleID = input.next();
-        Vehicle vehicle = searchVehicleID(vehicleID);
-
-        try {
-            System.out.println("Processing ID...\n");
-            Thread.sleep(1000);
-        } catch (InterruptedException e) { return; }
-
-        if (vehicle == null) {
-            System.out.println("Error: Vehicle's ID has not been found.\n");
+        if (searchVehicleID(vehicleID) != null) {
+            System.out.println("\nError: Vehicle ID already exists.");
             return;
         }
 
-        // Guard Clause: check if rented
-        if (vehicle != null && vehicle.isRented()) {
-            System.out.println("Error: Vehicle " + vehicleID + " is already rented by customer " + (vehicle.getRentedBy()).getName());
+        vehicles[vehicleCount] = new Car(vehicleID, modelName, baseRentalPricePerDay, numberOfSeats);
+        vehicleCount++;
+        System.out.println("\nCar added successfully!");
+    }
+
+    public static void addBike(String vehicleID, String modelName, double baseRentalPricePerDay) {
+        if (vehicleCount >= vehicles.length) {
+            System.out.println("\nCan't add more vehicles (Limit 100)!");
+            return;
+        }
+        if (searchVehicleID(vehicleID) != null) {
+            System.out.println("\nError: Vehicle ID already exists.");
+            return;
         }
 
-        else {
-            System.out.println("Vehicle is Available!\n");
-            System.out.print("Enter Customer ID: ");
-            String customerID = input.next();
-            Customer customer = searchCustomerID(customerID);
+        vehicles[vehicleCount] = new Bike(vehicleID, modelName, baseRentalPricePerDay);
+        vehicleCount++;
+        System.out.println("\nBike added successfully!");
+    }
 
-            if (customer == null) {
-                System.out.println("Error: Customer's ID has not been found.\n");
-                return;
-            }
+    public static void addBus(String vehicleID, String modelName, double baseRentalPricePerDay, int passengerCapacity) {
+        if (vehicleCount >= vehicles.length) {
+            System.out.println("\nCan't add more vehicles (Limit 100)!");
+            return;
+        }
+        if (searchVehicleID(vehicleID) != null) {
+            System.out.println("\nError: Vehicle ID already exists.");
+            return;
+        }
 
-            System.out.println("\nWelcome " + customer.getName() + ".");
-            System.out.print("Enter number of days: ");
-            int numberOfDays = input.nextInt();
+        vehicles[vehicleCount] = new Bus(vehicleID, modelName, baseRentalPricePerDay, passengerCapacity);
+        vehicleCount++;
+        System.out.println("\nBus added successfully!");
+    }
 
-            if (vehicle != null && customer != null) {
-                vehicle.rent(numberOfDays, customer);
-                System.out.println("\nVehicle " + vehicleID + " rented successfully to " + customer.getName() + ".");
-                System.out.println("Total Price: EGP" + vehicle.getTotalPrice());
-            }
+    public static void addCustomer(String customerID, String name, String phoneNumber) {
+        if (customerCount >= customers.length) {
+            System.out.println("\nCan't add more customers (Limit 100)!");
+            return;
+        }
+        if (searchCustomerID(customerID) != null) {
+            System.out.println("\nError: Customer ID already exists.");
+            return;
+        }
+
+        customers[customerCount] = new Customer(customerID, name, phoneNumber);
+        customerCount++;
+        System.out.println("\nCustomer added successfully!");
+    }
+
+    public static void listVehicles() {
+        if (vehicleCount == 0) {
+            System.out.println("\nNo vehicles to display.");
+            return;
+        }
+        System.out.println("--- Vehicle List ---");
+        for (int i = 0; i < vehicleCount; i++) {
+            System.out.println(vehicles[i]);
         }
     }
 
-    // Option: 8
-    public static void returnVehicle(Scanner input) {
-        System.out.print("Enter Vehicle ID to return: ");
-        String vehicleID = input.next();
+    public static void listCustomers() {
+        if (customerCount == 0) {
+            System.out.println("\nNo customers to display.");
+            return;
+        }
+        System.out.println("--- Customer List ---");
+        for (int i = 0; i < customerCount; i++) {
+            System.out.println(customers[i]);
+        }
+    }
+    
+    public static boolean rentVehicle(String vehicleID) {
+        Vehicle vehicle = searchVehicleID(vehicleID);
+        System.out.println("\nProcessing vehicle ID...");
+        try { Thread.sleep(1000); } catch (InterruptedException e) {}
+        if (vehicle == null) {
+            System.out.println("\nError: Vehicle's ID has not been found.");
+            try { Thread.sleep(1000); } catch (InterruptedException e) {}
+            return false;
+        }
+        if (vehicle.isRented()) {
+            System.out.println("Error: Vehicle " + vehicleID + " is already rented by customer " + (vehicle.getRentedBy()).getName());
+            try { Thread.sleep(1000); } catch (InterruptedException e) {}
+            return false;
+        }
+        return true;
+    }
+    
+    public static boolean rentVehicle(String customerID, boolean determinant) {
+        Customer customer = searchCustomerID(customerID);
+        System.out.println("\nProcessing customer ID...");
+        try { Thread.sleep(1000); } catch (InterruptedException e) {}
+        if (customer == null) {
+            System.out.println("\nError: Customer's ID has not been found.");
+            try { Thread.sleep(1000); } catch (InterruptedException e) {}
+            return false;
+        }
+        System.out.println("\nWelcome " + customer.getName() + ".");
+        try { Thread.sleep(1000); } catch (InterruptedException e) {}
+        return true;
+    }
+    
+    public static void rentVehicle(String vehicleID, String customerID, int numberOfDays) {
+        Vehicle vehicle = searchVehicleID(vehicleID);
+        Customer customer = searchCustomerID(customerID);
 
+        vehicle.rent(numberOfDays, customer);
+        totalRentals += vehicle.getTotalPrice();
+        System.out.println("Vehicle " + vehicleID + " rented successfully to " + customer.getName() + ".");
+        System.out.println("Total Price = " + vehicle.getTotalPrice());
+    }
+    
+    public static void returnVehicle(String vehicleID) {
         Vehicle vehicle = searchVehicleID(vehicleID);
 
-        if (vehicle != null) {
-            vehicle.returnVehicle();
-            System.out.println("Vehicle " + vehicleID + " returned successfully.");
+        if (vehicle == null) {
+            System.out.println("\nError: Vehicle's ID has not been found.");
+            return;
         }
+
+        if (!vehicle.isRented()) {
+            System.out.println("\nError: Vehicle " + vehicleID + " is not currently rented.");
+            return;
+        }
+
+        vehicle.returnVehicle();
+        System.out.println("Vehicle " + vehicleID + " returned successfully.");
     }
+    
 }
