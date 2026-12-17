@@ -9,13 +9,16 @@ public class Problem1 {
     public static void addNewStudent() {
         System.out.print("Enter Student ID: ");
         String id = input.nextLine();
+        if (!manager.addStudent(id)) {
+            System.out.println("Student already added!");
+            try { Thread.sleep(1000); } catch (InterruptedException e) {}
+            return;
+        }    
+            
         System.out.print("Enter Student Name: ");
         String name = input.nextLine();
         System.out.print("Enter number of subjects: ");
-        while (!input.hasNextInt()) {
-            System.out.print("Invalid input! Enter an integer: ");
-            input.next();
-        }
+        
         int subjects = input.nextInt();
         input.nextLine();
 
@@ -39,7 +42,13 @@ public class Problem1 {
     public static void searchStudent() {
         System.out.print("Enter Student ID to search: ");
         String id = input.nextLine();
-        manager.searchStudent(id);
+        Student student = manager.searchStudent(id);
+        if (student != null) {
+            System.out.println("Student found: ");
+            student.displayInfo();
+        } else {
+            System.out.println("Student not found!");
+        }
     }
     
     public static void invalidInput(){
@@ -47,20 +56,20 @@ public class Problem1 {
     }
     
     public static void clearScreen() {
-        System.out.print("\n#########################################\n");
+        System.out.println("\n=====================================================\n");
     }
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args) {
         while (true) {
             System.out.println("            -----------------------------");
             System.out.println("               Student Grade Management");
             System.out.println("            -----------------------------\n");
             System.out.println("    [1] Add new student             [2] Enter grades for a student");
             System.out.println("    [3] Calculate averages          [4] Display all students");
-            System.out.println("    [5] Search for a student by ID  [0] Exit\n");
-            System.out.print("Enter your choice: ");
+            System.out.println("    [5] Search for a student by ID  [0] Exit");
+            System.out.print("\nEnter your choice: ");
 
             int choice = input.nextInt();
-            input.nextLine(); // for some reason the studentId input gets skipped if this is not present, got it while debugging
+            input.nextLine();
             
             clearScreen();
             switch (choice) {
@@ -81,13 +90,14 @@ public class Problem1 {
                     break;
                 case 0:
                     System.out.println("Exiting program...");
-                    Thread.sleep(3000);
+                    try { Thread.sleep(1000); } catch (InterruptedException e) {}
                     System.exit(0);
                 default:
                     invalidInput();
-                    Thread.sleep(3000);
+                    try { Thread.sleep(1000); } catch (InterruptedException e) {}
             }
             clearScreen();
         }
+        
     }
 }

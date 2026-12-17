@@ -4,39 +4,46 @@ import java.util.ArrayList;
 
 public class StudentManager {
     
-    private ArrayList<Student> students = new ArrayList<>();
+    private static ArrayList<Student> students = new ArrayList<>();
     
     private static int numberStudents = 0;
     
     public static int getNumberStudents() {
         return numberStudents;
     }
-
+    
+    public boolean addStudent(String id) {
+        if (searchStudent(id) != null) {
+            return false;
+        }
+        return true;
+    }
     public void addStudent(String id, String name, int subjects) {
         if (numberStudents >= 100) {
-            System.out.println("Can't add more students (Limit 100)!");
+            System.out.println("\nError: Can't add more students (Limit 100)!");
+            try { Thread.sleep(1000); } catch (InterruptedException e) {}
             return;
         }
         students.add(numberStudents, new Student(id, name, subjects));
         numberStudents++;
-        System.out.println("Student added successfully!");
+        System.out.println("\nStudent added successfully!");
     }
 
     public void enterGrades(String id) {
-        for (int i = 0; i < numberStudents; i++) {
-            if (students.get(i).getStudentID().equals(id)) {
-                students.get(i).setGrades();
-                System.out.println("Grades saved successfully!");
-                return;
-            }
+        Student student = searchStudent(id);
+        
+        if (searchStudent(id) == null) {
+            System.out.println("\nError: Student not found!");
+            try { Thread.sleep(1000); } catch (InterruptedException e) {}
+            return;
         }
-        System.out.println("Student not found!");
+        student.setGrades();
     }
 
     public void calculateAllAverages() {
         
         if (numberStudents == 0) {
-            System.out.println("No students added yet. Add one!");
+            System.out.println("\nError: No students added yet. Add one!");
             return;
         }
         
@@ -44,12 +51,13 @@ public class StudentManager {
             students.get(i).setAverage(students.get(i).avgScore(true));
         }
         
-        System.out.println("Averages calculated for all students!");
+        System.out.println("\nAverages calculated for all students!");
     }
 
     public void displayAllStudents() {
         if (numberStudents == 0) {
-            System.out.println("No students to display.");
+            System.out.println("\nError: No students to display.");
+            try { Thread.sleep(1000); } catch (InterruptedException e) {}
             return;
         }
         System.out.println("--- All Students ---");
@@ -59,14 +67,13 @@ public class StudentManager {
         }
     }
 
-    public void searchStudent(String id) {
+    public Student searchStudent(String id) {
         for (int i = 0; i < numberStudents; i++) {
             if (students.get(i).getStudentID().equals(id)) {
-                System.out.println("Student Found: ");
-                students.get(i).displayInfo();
-                return;
+                return students.get(i);
             }
         }
-        System.out.println("Student not found!");
+        
+        return null;
     }
 }

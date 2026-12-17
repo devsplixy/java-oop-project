@@ -30,10 +30,6 @@ public class Student {
     public void setGrades() {
         for (int i = 0; i < subjects; i++) {
             System.out.print("Enter the grade for subject " + (i + 1) + ": ");
-            while (!input.hasNextFloat()) {
-                System.out.print("Invalid input! Enter a number: ");
-                input.next();
-            }
             grades[i] = input.nextFloat();
         }
     }
@@ -77,14 +73,21 @@ public class Student {
     }
     
     public char getLetterGrade() {
-        return switch ((int) avgScore() / 10) {
-            case 10, 9 -> 'A';
-            case 8 -> 'B';
-            case 7 -> 'C';
-            case 6, 5 -> 'D';
-            default -> 'F';
-        };
+        switch ((int) avgScore() / 10) {
+            case 10:
+            case 9:
+               return 'A';
+            case 8:
+                return 'B';
+            case 7:
+                return 'C';
+            case 6:
+            case 5:
+                return 'D';
+            default:
+                return 'F';
     }
+}
     
     public void setAverage(float average) {
         this.average = average;
@@ -93,4 +96,5 @@ public class Student {
     public void displayInfo() {
         System.out.println("ID: " + studentID + "\nName: " + name + "\nAverage: " + avgScore() + "\nLetter Grade: " + getLetterGrade());
     }
+    
 }
