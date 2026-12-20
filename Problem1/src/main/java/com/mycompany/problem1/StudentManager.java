@@ -32,7 +32,7 @@ public class StudentManager {
     public void enterGrades(String id) {
         Student student = searchStudent(id);
         
-        if (searchStudent(id) == null) {
+        if (student == null) {
             System.out.println("\nError: Student not found!");
             try { Thread.sleep(1000); } catch (InterruptedException e) {}
             return;

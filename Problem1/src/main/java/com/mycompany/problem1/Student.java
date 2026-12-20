@@ -14,7 +14,7 @@ public class Student {
         this.studentID = studentID;
         this.name = name;
         this.subjects = subjects;
-        this.grades = new float[subjects];
+        this.grades = new float[this.subjects];
         
         for (int i = 0; i < subjects; i++) {
             this.grades[i] = -1;
@@ -39,20 +39,7 @@ public class Student {
         if (average != -1)
             return average;
         
-        int counter = 0;
-        float sum = 0;
-
-        for (float grade : grades) {
-            if (grade != -1) {
-                sum += grade;
-                counter++;
-            }
-        }
-
-        if (counter == 0) {
-            return 0;
-        }
-        return sum / counter;
+        return avgScore(true);
     }
     
     public float avgScore(boolean check){

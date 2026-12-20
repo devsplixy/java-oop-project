@@ -8,19 +8,20 @@ public class Problem2 {
     public static void addNewCar() {
         System.out.print("Enter Car ID: ");
         String vehicleID = input.nextLine();
+        
+        if (!RentalManager.addCar(vehicleID)){
+            System.out.println("\nError: Vehicle ID already exists.");
+            try { Thread.sleep(1000); } catch (InterruptedException e) {}
+            return;
+        }
+        
         System.out.print("Enter Model: ");
         String modelName = input.nextLine();
         System.out.print("Enter Base Price per Day: EGP");
-        while (!input.hasNextDouble()) {
-            System.out.print("Invalid input! Enter a number: ");
-            input.next();
-        }
+        
         double baseRentalPricePerDay = input.nextDouble();
         System.out.print("Enter Number of Seats: ");
-        while (!input.hasNextInt()) {
-            System.out.print("Invalid input! Enter an integer: ");
-            input.next();
-        }
+        
         int numberOfSeats = input.nextInt();
         input.nextLine();
 
@@ -30,13 +31,17 @@ public class Problem2 {
     public static void addNewBike() {
         System.out.print("Enter Bike ID: ");
         String vehicleID = input.nextLine();
+        
+        if (!RentalManager.addBike(vehicleID)){
+            System.out.println("\nError: Vehicle ID already exists.");
+            try { Thread.sleep(1000); } catch (InterruptedException e) {}
+            return;
+        }
+        
         System.out.print("Enter Model: ");
         String modelName = input.nextLine();
         System.out.print("Enter Base Price per Day: EGP");
-        while (!input.hasNextDouble()) {
-            System.out.print("Invalid input! Enter a number: ");
-            input.next();
-        }
+        
         double baseRentalPricePerDay = input.nextDouble();
         input.nextLine();
 
@@ -46,19 +51,20 @@ public class Problem2 {
     public static void addNewBus() {
         System.out.print("Enter Bus ID: ");
         String vehicleID = input.nextLine();
+        
+        if (!RentalManager.addBus(vehicleID)){
+            System.out.println("\nError: Vehicle ID already exists.");
+            try { Thread.sleep(1000); } catch (InterruptedException e) {}
+            return;
+        }
+        
         System.out.print("Enter Model: ");
         String modelName = input.nextLine();
         System.out.print("Enter Base Price per Day: EGP");
-        while (!input.hasNextDouble()) {
-            System.out.print("Invalid input! Enter a number: ");
-            input.next();
-        }
+        
         double baseRentalPricePerDay = input.nextDouble();
         System.out.print("Enter Capacity: ");
-        while (!input.hasNextInt()) {
-            System.out.print("Invalid input! Enter an integer: ");
-            input.next();
-        }
+        
         int passengerCapacity = input.nextInt();
         input.nextLine();
 
@@ -68,6 +74,13 @@ public class Problem2 {
     public static void addNewCustomer() {
         System.out.print("Enter Customer ID: ");
         String customerID = input.nextLine();
+        
+        if (!RentalManager.addCustomer(customerID)){
+            System.out.println("\nError: Customer ID already exists.");
+            try { Thread.sleep(1000); } catch (InterruptedException e) {}
+            return;
+        }
+        
         System.out.print("Enter Customer Name: ");
         String name = input.nextLine();
         System.out.print("Enter Customer Phone: ");
@@ -114,7 +127,7 @@ public class Problem2 {
     }
 
     public static void invalidInput() {
-        System.out.println("Invalid option... Try again!");
+        System.out.println("ERROR: Invalid option... Try again!");
     }
 
     public static void clearScreen() {

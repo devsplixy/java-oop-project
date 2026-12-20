@@ -9,12 +9,13 @@ public class Problem1 {
     public static void addNewStudent() {
         System.out.print("Enter Student ID: ");
         String id = input.nextLine();
+        
         if (!manager.addStudent(id)) {
-            System.out.println("Student already added!");
+            System.out.println("\nERROR: Student already added!");
             try { Thread.sleep(1000); } catch (InterruptedException e) {}
             return;
-        }    
-            
+        }
+        
         System.out.print("Enter Student Name: ");
         String name = input.nextLine();
         System.out.print("Enter number of subjects: ");
@@ -43,16 +44,18 @@ public class Problem1 {
         System.out.print("Enter Student ID to search: ");
         String id = input.nextLine();
         Student student = manager.searchStudent(id);
+        
         if (student != null) {
             System.out.println("Student found: ");
             student.displayInfo();
         } else {
-            System.out.println("Student not found!");
+            System.out.println("\nERROR: Student not found!");
         }
+        
     }
     
     public static void invalidInput(){
-        System.out.println("Invalid input!");
+        System.out.println("\n1ERROR: Invalid option... Try again!");
     }
     
     public static void clearScreen() {

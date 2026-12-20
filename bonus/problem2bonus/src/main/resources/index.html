@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vehicle Rental System</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #0b0b0b;
+      --surface-2: #121212;
+      --surface-3: #191919;
+      --border: #1e1e1e;
+      --border-strong: #2d2d2d;
+      --text: #f5f5f5;
+      --text-dim: #8c8c8c;
+      --text-muted: #525252;
+      --white: #ffffff;
+      --black: #050505;
+      --danger: #ef4444;
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-user-drag: none;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      touch-action: none;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #262626; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f3f; }
+
+    /* Main Frameless Shell */
+    .app {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      opacity: 0;
+      transition: opacity 0.2s var(--ease);
+    }
+
+    .app.loaded {
+      opacity: 1;
+    }
+
+    body.edge-flat .app {
+      border-color: transparent;
+    }
+
+    /* Custom Top Bar */
+    .topbar {
+      height: 38px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 16px;
+      z-index: 30;
+    }
+
+    .topbar-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--text);
+      pointer-events: none;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .win-btn {
+      width: 44px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.12s var(--ease), color 0.12s var(--ease);
+    }
+
+    .win-btn:hover {
+      background: #1b1b1b;
+      color: var(--white);
+    }
+
+    .win-btn.close:hover {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    /* Workspace Split */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 316px 1fr;
+      min-height: 0;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      overflow-y: auto;
+      z-index: 5;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .section-label svg {
+      color: var(--text-dim);
+    }
+
+    /* Sliding Tab Switcher */
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      margin-bottom: 20px;
+    }
+
+    .segmented-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      height: calc(100% - 6px);
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      transition: transform 0.2s var(--ease);
+      pointer-events: none;
+    }
+
+    .segmented[data-active="customer"] .segmented-thumb,
+    .segmented[data-active="customers"] .segmented-thumb {
+      transform: translateX(100%);
+    }
+
+    /* 3-Column Variant for Vehicle Type */
+    .segmented.cols-3 {
+      grid-template-columns: 1fr 1fr 1fr;
+      margin-bottom: 0;
+    }
+
+    .segmented.cols-3 .segmented-thumb {
+      width: calc(33.3333% - 2px);
+    }
+
+    .segmented.cols-3[data-active="bike"] .segmented-thumb {
+      transform: translateX(100%);
+    }
+
+    .segmented.cols-3[data-active="bus"] .segmented-thumb {
+      transform: translateX(200%);
+    }
+
+    /* Compact Header View Switcher */
+    .segmented.mini {
+      width: 196px;
+      margin-bottom: 0;
+      padding: 2px;
+    }
+
+    .segmented.mini .segmented-thumb {
+      top: 2px;
+      left: 2px;
+      width: calc(50% - 2px);
+      height: calc(100% - 4px);
+    }
+
+    .segmented.mini .seg-btn {
+      padding: 5px 8px;
+      font-size: 11.5px;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 6px;
+      cursor: pointer;
+      transition: color 0.15s var(--ease);
+    }
+
+    .seg-btn.active {
+      color: var(--white);
+    }
+
+    /* Form Panels */
+    .panel { display: none; }
+    .panel.active {
+      display: block;
+      animation: fadeUp 0.16s var(--ease) both;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field.hidden { display: none; }
+
+    .field label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      height: 39px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+      transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+    }
+
+    .input::placeholder { color: var(--text-muted); }
+
+    .input:focus {
+      border-color: var(--white);
+      background: #171717;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: 39px 1fr 39px;
+      align-items: center;
+      height: 39px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      overflow: hidden;
+      transition: border-color 0.15s var(--ease);
+    }
+
+    .stepper:focus-within {
+      border-color: var(--white);
+    }
+
+    .step-btn {
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 15px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.12s var(--ease), color 0.12s var(--ease);
+    }
+
+    .step-btn:hover { background: #1f1f1f; color: var(--white); }
+    .step-btn:active { background: #2c2c2c; }
+
+    .stepper input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+      -moz-appearance: textfield;
+    }
+
+    .stepper input::-webkit-outer-spin-button,
+    .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      height: 40px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 7px;
+      background: var(--white);
+      color: var(--black);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.14s var(--ease), transform 0.1s var(--ease);
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .sidebar-footer {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-outline {
+      width: 100%;
+      height: 39px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.14s var(--ease), border-color 0.14s var(--ease), transform 0.1s var(--ease);
+    }
+
+    .btn-outline:hover {
+      background: #161616;
+      border-color: #4a4a4a;
+    }
+
+    .btn-outline:active { transform: scale(0.985); }
+
+    /* Right Panel with Interactive Dot Canvas */
+    .main {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    #dotCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .main-bar {
+      position: relative;
+      z-index: 2;
+      height: 56px;
+      flex-shrink: 0;
+      background: rgba(11, 11, 11, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .search-trigger {
+      flex: 1;
+      max-width: 360px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.14s var(--ease), color 0.14s var(--ease);
+    }
+
+    .search-trigger:hover {
+      border-color: #4c4c4c;
+      color: var(--text-dim);
+    }
+
+    .search-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      background: #1b1b1b;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 2px 5px;
+    }
+
+    .counters {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      white-space: nowrap;
+    }
+
+    .counter {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+    }
+
+    .counter strong {
+      color: var(--white);
+      font-size: 12.5px;
+      margin-left: 6px;
+    }
+
+    /* Record List */
+    .list-wrap {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 26px 32px;
+    }
+
+    .record-list {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .record-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 15px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.14s var(--ease), transform 0.14s var(--ease);
+      animation: fadeUp 0.2s var(--ease) both;
+    }
+
+    .record-row.static-row {
+      cursor: default;
+    }
+
+    .record-row:hover {
+      background: rgba(255, 255, 255, 0.045);
+      transform: translateX(3px);
+    }
+
+    .record-row.flash {
+      animation: rowFlash 0.45s var(--ease);
+    }
+
+    .row-left { min-width: 0; }
+
+    .row-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .row-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row-meta .dot { color: var(--text-muted); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      border: 1px solid var(--border-strong);
+      color: var(--text-dim);
+      background: #151515;
+      text-transform: uppercase;
+    }
+
+    .pill.solid {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+
+    .right-tag {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      background: rgba(11, 11, 11, 0.9);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 11px;
+      transition: border-color 0.14s var(--ease), color 0.14s var(--ease);
+    }
+
+    .record-row:hover .right-tag {
+      border-color: #525252;
+      color: var(--white);
+    }
+
+    .empty-state {
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-dim);
+    }
+
+    .empty-state h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .empty-state p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.74);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s var(--ease);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      transform: translateY(8px) scale(0.98);
+      transition: transform 0.18s var(--ease);
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-head-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .modal-close {
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-dim);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.12s var(--ease), color 0.12s var(--ease);
+    }
+
+    .modal-close:hover { background: #1f1f1f; color: var(--white); }
+
+    .modal-body { padding: 16px; }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .modal-footer .btn-outline,
+    .modal-footer .btn-primary {
+      width: auto;
+      margin-top: 0;
+      height: 36px;
+      padding: 0 16px;
+    }
+
+    /* Search Modal */
+    .search-form { display: flex; gap: 8px; }
+    .search-form .btn-primary {
+      width: auto;
+      margin-top: 0;
+      height: 39px;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .search-stage {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .loader-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      animation: fadeUp 0.14s var(--ease) both;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #2b2b2b;
+      border-top-color: var(--white);
+      animation: spin 0.55s linear infinite;
+    }
+
+    .loader-text {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .result-card {
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      animation: fadeUp 0.16s var(--ease) both;
+    }
+
+    .result-card.not-found {
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .result-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+    }
+
+    .result-stat span {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .result-stat strong {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--white);
+    }
+
+    /* Toasts */
+    .toast-wrap {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast {
+      min-width: 230px;
+      max-width: 360px;
+      padding: 11px 14px;
+      border-radius: 7px;
+      background: #121212;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      animation: toastIn 0.18s var(--ease) both;
+    }
+
+    .toast.err {
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .toast.out {
+      animation: toastOut 0.15s var(--ease) forwards;
+    }
+
+    .toast-bar {
+      width: 3px;
+      height: 16px;
+      border-radius: 99px;
+      flex-shrink: 0;
+      background: var(--white);
+    }
+
+    .toast.err .toast-bar {
+      background: var(--danger);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes rowFlash {
+      0%   { background: rgba(255, 255, 255, 0.11); }
+      100% { background: transparent; }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes toastOut {
+      to { opacity: 0; transform: translateY(4px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Custom Draggable Top Bar -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-title">Vehicle Rental System</div>
+      <div class="topbar-controls">
+        <button class="win-btn" id="btnMin" type="button" title="Minimize" aria-label="Minimize">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2">
+            <line x1="1" y1="5" x2="9" y2="5"/>
+          </svg>
+        </button>
+        <button class="win-btn" id="btnMax" type="button" title="Maximize" aria-label="Maximize">
+          <svg id="maxIcon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="1.5" y="1.5" width="7" height="7"/>
+          </svg>
+        </button>
+        <button class="win-btn close" id="btnClose" type="button" title="Close" aria-label="Close">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M1.8 1.8L8.2 8.2M8.2 1.8L1.8 8.2"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <div>
+          <div class="section-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <line x1="12" y1="8" x2="12" y2="16"/>
+              <line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+            <span id="sidebarTitle">New Vehicle</span>
+          </div>
+
+          <div class="segmented" id="sidebarTabs" data-active="vehicle">
+            <div class="segmented-thumb"></div>
+            <button class="seg-btn active" data-tab="vehicle" type="button">Add Vehicle</button>
+            <button class="seg-btn" data-tab="customer" type="button">Add Customer</button>
+          </div>
+
+          <!-- Panel 1: Add Vehicle -->
+          <form class="panel active" id="panel-vehicle">
+            <div class="field">
+              <label>Vehicle Type</label>
+              <div class="segmented cols-3" id="typeTabs" data-active="car">
+                <div class="segmented-thumb"></div>
+                <button class="seg-btn active" data-type="car" type="button">Car</button>
+                <button class="seg-btn" data-type="bike" type="button">Bike</button>
+                <button class="seg-btn" data-type="bus" type="button">Bus</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="vehId">Vehicle ID</label>
+              <input class="input" id="vehId" placeholder="V-101" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="vehModel">Model Name</label>
+              <input class="input" id="vehModel" placeholder="Toyota Corolla" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="vehPrice">Price Per Day</label>
+              <input class="input" id="vehPrice" type="number" step="any" min="1" placeholder="50.00" autocomplete="off" />
+            </div>
+            <div class="field" id="extraField">
+              <label for="vehExtra" id="extraLabel">Number of Seats</label>
+              <div class="stepper">
+                <button class="step-btn" id="extraMinus" type="button">&minus;</button>
+                <input id="vehExtra" type="number" min="1" max="120" value="4" />
+                <button class="step-btn" id="extraPlus" type="button">+</button>
+              </div>
+            </div>
+            <button class="btn-primary" type="submit" id="addVehBtn">Add Car</button>
+          </form>
+
+          <!-- Panel 2: Add Customer -->
+          <form class="panel" id="panel-customer">
+            <div class="field">
+              <label for="custId">Customer ID</label>
+              <input class="input" id="custId" placeholder="C-101" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="custName">Customer Name</label>
+              <input class="input" id="custName" placeholder="Full name" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="custPhone">Phone Number</label>
+              <input class="input" id="custPhone" placeholder="01000000000" autocomplete="off" />
+            </div>
+            <button class="btn-primary" type="submit">Add Customer</button>
+          </form>
+        </div>
+
+        <!-- Bottom Rental Actions -->
+        <div class="sidebar-footer">
+          <button class="btn-outline" id="btnOpenRent" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+            </svg>
+            Rent Vehicle
+          </button>
+          <button class="btn-outline" id="btnOpenReturn" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 14 4 9 9 4"/>
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+            </svg>
+            Return Vehicle
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Main Panel -->
+      <main class="main" id="mainArea">
+        <canvas id="dotCanvas"></canvas>
+
+        <div class="main-bar">
+          <div class="segmented mini" id="viewTabs" data-active="vehicles">
+            <div class="segmented-thumb"></div>
+            <button class="seg-btn active" data-view="vehicles" type="button">Vehicles</button>
+            <button class="seg-btn" data-view="customers" type="button">Customers</button>
+          </div>
+
+          <button class="search-trigger" id="btnOpenSearch" type="button">
+            <span class="search-trigger-left">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <span>Search vehicle or customer ID...</span>
+            </span>
+            <span class="kbd">Ctrl K</span>
+          </button>
+
+          <div class="counters">
+            <div class="counter"><span id="countLabel">VEHICLES</span>:<strong id="statCount">0</strong></div>
+            <div class="counter">TOTAL:<strong id="statRevenue">EGP 0.00</strong></div>
+          </div>
+        </div>
+
+        <div class="list-wrap">
+          <div class="record-list" id="recordList">
+            <div class="empty-state">
+              <h3>No vehicles registered</h3>
+              <p>Add a vehicle from the left panel to begin.</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Rent Vehicle Modal -->
+  <div class="modal-backdrop" id="rentModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Rent Vehicle">
+      <div class="modal-head">
+        <span class="modal-head-title">Rent Vehicle</span>
+        <button class="modal-close" id="btnCloseRent" type="button" aria-label="Close">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M1.8 1.8L8.2 8.2M8.2 1.8L1.8 8.2"/>
+          </svg>
+        </button>
+      </div>
+      <form id="rentForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="rentVehId">Vehicle ID</label>
+            <input class="input" id="rentVehId" placeholder="Enter vehicle ID" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="rentCustId">Customer ID</label>
+            <input class="input" id="rentCustId" placeholder="Enter customer ID" autocomplete="off" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="rentDays">Rental Days</label>
+            <div class="stepper">
+              <button class="step-btn" id="daysMinus" type="button">&minus;</button>
+              <input id="rentDays" type="number" min="1" max="365" value="3" />
+              <button class="step-btn" id="daysPlus" type="button">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-outline" id="btnCancelRent" type="button">Cancel</button>
+          <button class="btn-primary" type="submit">Confirm Rental</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Return Vehicle Modal -->
+  <div class="modal-backdrop" id="returnModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Return Vehicle">
+      <div class="modal-head">
+        <span class="modal-head-title">Return Vehicle</span>
+        <button class="modal-close" id="btnCloseReturn" type="button" aria-label="Close">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M1.8 1.8L8.2 8.2M8.2 1.8L1.8 8.2"/>
+          </svg>
+        </button>
+      </div>
+      <form id="returnForm">
+        <div class="modal-body">
+          <div class="field" style="margin-bottom:0;">
+            <label for="returnVehId">Vehicle ID</label>
+            <input class="input" id="returnVehId" placeholder="Enter rented vehicle ID" autocomplete="off" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-outline" id="btnCancelReturn" type="button">Cancel</button>
+          <button class="btn-primary" type="submit">Return Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Search Popup Modal -->
+  <div class="modal-backdrop" id="searchModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Search Records">
+      <div class="modal-head">
+        <span class="modal-head-title">Search Records</span>
+        <button class="modal-close" id="btnCloseSearch" type="button" aria-label="Close">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M1.8 1.8L8.2 8.2M8.2 1.8L1.8 8.2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form class="search-form" id="searchForm">
+          <input class="input" id="searchInput" placeholder="Enter Vehicle or Customer ID..." autocomplete="off" />
+          <button class="btn-primary" type="submit">Search</button>
+        </form>
+        <div class="search-stage" id="searchStage"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    (() => {
+      let currentView = 'vehicles';
+      let currentVehicleType = 'car';
+      let cachedData = { vehicleCount: 0, customerCount: 0, totalRentals: 0, vehicles: [], customers: [] };
+
+      // ---------- Desktop App Lock (No Right Click, No Zoom, No Browser Shortcuts) ----------
+      document.addEventListener('contextmenu', (e) => e.preventDefault());
+      document.addEventListener('dragstart', (e) => e.preventDefault());
+      document.addEventListener('gesturestart', (e) => e.preventDefault());
+      window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || e.metaKey) e.preventDefault();
+      }, { passive: false });
+
+      // ---------- Custom Top Bar (Drag Threshold + Reliable Double-Click Maximize) ----------
+      const maxIcon = document.getElementById('maxIcon');
+      function updateWindowStateUI(state) {
+        const flat = state === 'max' || state === 'fullscreen';
+        document.body.classList.toggle('edge-flat', flat);
+        if (flat) {
+          maxIcon.innerHTML = '<rect x="1.5" y="3" width="5.5" height="5.5"/><path d="M3 3V1.5H8.5V7H7"/>';
+        } else {
+          maxIcon.innerHTML = '<rect x="1.5" y="1.5" width="7" height="7"/>';
+        }
+      }
+
+      async function toggleMaximize() {
+        if (!window.winMaximize) return;
+        const state = await window.winMaximize();
+        updateWindowStateUI(state);
+      }
+
+      async function toggleFullscreen() {
+        if (!window.winFullscreen) return;
+        const state = await window.winFullscreen();
+        updateWindowStateUI(state);
+      }
+
+      let dragPending = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+
+      const topbar = document.getElementById('topbar');
+      topbar.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || e.target.closest('.topbar-controls')) return;
+        dragPending = true;
+        dragStartX = e.screenX;
+        dragStartY = e.screenY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragPending) return;
+        if (Math.hypot(e.screenX - dragStartX, e.screenY - dragStartY) >= 4) {
+          dragPending = false;
+          window.winDrag?.();
+        }
+      });
+      window.addEventListener('mouseup', () => { dragPending = false; });
+      window.addEventListener('blur', () => { dragPending = false; });
+      topbar.addEventListener('dblclick', (e) => {
+        if (e.target.closest('.topbar-controls')) return;
+        dragPending = false;
+        toggleMaximize();
+      });
+
+      document.getElementById('btnMin').addEventListener('click', () => window.winMinimize?.());
+      document.getElementById('btnMax').addEventListener('click', toggleMaximize);
+      document.getElementById('btnClose').addEventListener('click', () => window.winClose?.());
+
+      // ---------- Interactive Hover Dot Grid ----------
+      const canvas = document.getElementById('dotCanvas');
+      const mainArea = document.getElementById('mainArea');
+      const ctx = canvas.getContext('2d');
+      const SPACING = 24;
+      const RADIUS = 140;
+      let width = 0, height = 0, dpr = 1;
+      const targetMouse = { x: -9999, y: -9999, inside: false };
+      const smoothMouse = { x: -9999, y: -9999 };
+
+      function resizeCanvas() {
+        const rect = mainArea.getBoundingClientRect();
+        dpr = window.devicePixelRatio || 1;
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('mousemove', (e) => {
+        const rect = mainArea.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+          if (!targetMouse.inside) {
+            smoothMouse.x = x;
+            smoothMouse.y = y;
+          }
+          targetMouse.x = x;
+          targetMouse.y = y;
+          targetMouse.inside = true;
+        } else {
+          targetMouse.inside = false;
+        }
+      });
+
+      function drawDots() {
+        if (targetMouse.inside) {
+          smoothMouse.x += (targetMouse.x - smoothMouse.x) * 0.16;
+          smoothMouse.y += (targetMouse.y - smoothMouse.y) * 0.16;
+        } else {
+          smoothMouse.x += (-9999 - smoothMouse.x) * 0.08;
+          smoothMouse.y += (-9999 - smoothMouse.y) * 0.08;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (let y = SPACING / 2; y < height; y += SPACING) {
+          for (let x = SPACING / 2; x < width; x += SPACING) {
+            const dx = x - smoothMouse.x;
+            const dy = y - smoothMouse.y;
+            const dist = Math.hypot(dx, dy);
+
+            let drawX = x;
+            let drawY = y;
+            let r = 1.05;
+            let alpha = 0.16;
+
+            if (dist < RADIUS && dist > 0.001) {
+              const t = 1 - dist / RADIUS;
+              const ease = t * t * (3 - 2 * t);
+              const push = ease * 5.5;
+              drawX += (dx / dist) * push;
+              drawY += (dy / dist) * push;
+              r = 1.05 + ease * 1.45;
+              alpha = 0.16 + ease * 0.68;
+            }
+
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(drawX, drawY, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        requestAnimationFrame(drawDots);
+      }
+
+      // ---------- Helpers ----------
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function parseRes(res) {
+        return typeof res === 'string' ? JSON.parse(res) : res;
+      }
+
+      function formatMoney(val) {
+        return 'EGP ' + Number(val || 0).toFixed(2);
+      }
+
+      function showToast(text, type = 'ok') {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.innerHTML = `<span class="toast-bar"></span><span>${escapeHtml(text)}</span>`;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.classList.add('out');
+          setTimeout(() => el.remove(), 160);
+        }, 2800);
+      }
+
+      function stepInput(id, delta, min, max) {
+        const input = document.getElementById(id);
+        const cur = parseInt(input.value, 10) || min;
+        input.value = Math.min(max, Math.max(min, cur + delta));
+      }
+
+      // ---------- Sidebar Tabs & Vehicle Type Switcher ----------
+      const sidebarTabs = document.getElementById('sidebarTabs');
+      const sidebarTitle = document.getElementById('sidebarTitle');
+      sidebarTabs.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          sidebarTabs.dataset.active = tab;
+          sidebarTabs.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('panel-' + tab).classList.add('active');
+          sidebarTitle.textContent = tab === 'vehicle' ? 'New Vehicle' : 'New Customer';
+        });
+      });
+
+      const typeTabs = document.getElementById('typeTabs');
+      const extraField = document.getElementById('extraField');
+      const extraLabel = document.getElementById('extraLabel');
+      const vehExtra = document.getElementById('vehExtra');
+      const addVehBtn = document.getElementById('addVehBtn');
+
+      typeTabs.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.type;
+          currentVehicleType = type;
+          typeTabs.dataset.active = type;
+          typeTabs.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          if (type === 'car') {
+            extraField.classList.remove('hidden');
+            extraLabel.textContent = 'Number of Seats';
+            vehExtra.value = '4';
+            addVehBtn.textContent = 'Add Car';
+          } else if (type === 'bike') {
+            extraField.classList.add('hidden');
+            addVehBtn.textContent = 'Add Bike';
+          } else {
+            extraField.classList.remove('hidden');
+            extraLabel.textContent = 'Passenger Capacity';
+            vehExtra.value = '30';
+            addVehBtn.textContent = 'Add Bus';
+          }
+        });
+      });
+
+      document.getElementById('extraMinus').addEventListener('click', () => stepInput('vehExtra', -1, 1, 120));
+      document.getElementById('extraPlus').addEventListener('click', () => stepInput('vehExtra', 1, 1, 120));
+      document.getElementById('daysMinus').addEventListener('click', () => stepInput('rentDays', -1, 1, 365));
+      document.getElementById('daysPlus').addEventListener('click', () => stepInput('rentDays', 1, 1, 365));
+
+      // ---------- Right View Switcher (Vehicles / Customers) ----------
+      const viewTabs = document.getElementById('viewTabs');
+      viewTabs.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentView = btn.dataset.view;
+          viewTabs.dataset.active = currentView;
+          viewTabs.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderView(false);
+        });
+      });
+
+      // ---------- Refresh & Render ----------
+      async function refreshData(flashRows = false) {
+        try {
+          cachedData = parseRes(await window.getData());
+          renderView(flashRows);
+        } catch (e) {
+          setTimeout(() => refreshData(flashRows), 150);
+        }
+      }
+
+      function renderView(flashRows = false) {
+        const list = document.getElementById('recordList');
+        const countLabel = document.getElementById('countLabel');
+        const statCount = document.getElementById('statCount');
+        const statRevenue = document.getElementById('statRevenue');
+
+        statRevenue.textContent = formatMoney(cachedData.totalRentals);
+
+        if (currentView === 'vehicles') {
+          countLabel.textContent = 'VEHICLES';
+          statCount.textContent = cachedData.vehicleCount;
+
+          if (!cachedData.vehicles || cachedData.vehicles.length === 0) {
+            list.innerHTML = `
+              <div class="empty-state">
+                <h3>No vehicles registered</h3>
+                <p>Add a car, bike, or bus from the left panel to begin.</p>
+              </div>`;
+            return;
+          }
+
+          list.innerHTML = cachedData.vehicles.map(v => {
+            const statusPill = v.rented
+              ? '<span class="pill">RENTED</span>'
+              : '<span class="pill solid">AVAILABLE</span>';
+            const rentedMeta = v.rented && v.rentedBy
+              ? `<span class="dot">&bull;</span><span>Rented by ${escapeHtml(v.rentedBy)}</span>`
+              : '';
+            const detailMeta = v.detail && v.detail !== 'Standard'
+              ? `<span class="dot">&bull;</span><span>${escapeHtml(v.detail)}</span>`
+              : '';
+            return `
+              <div class="record-row ${flashRows ? 'flash' : ''}" data-action="${v.rented ? 'return' : 'rent'}" data-id="${escapeHtml(v.id)}">
+                <div class="row-left">
+                  <div class="row-top">
+                    <span class="row-title">${escapeHtml(v.model)}</span>
+                    <span class="pill">${escapeHtml(v.type)}</span>
+                    ${statusPill}
+                  </div>
+                  <div class="row-meta">
+                    <span>ID ${escapeHtml(v.id)}</span>
+                    ${detailMeta}
+                    ${rentedMeta}
+                  </div>
+                </div>
+                <div class="right-tag">${formatMoney(v.pricePerDay)} / DAY</div>
+              </div>`;
+          }).join('');
+
+          list.querySelectorAll('.record-row[data-action]').forEach(row => {
+            row.addEventListener('click', () => {
+              const id = row.dataset.id;
+              if (row.dataset.action === 'rent') openRentModal(id);
+              else openReturnModal(id);
+            });
+          });
+        } else {
+          countLabel.textContent = 'CUSTOMERS';
+          statCount.textContent = cachedData.customerCount;
+
+          if (!cachedData.customers || cachedData.customers.length === 0) {
+            list.innerHTML = `
+              <div class="empty-state">
+                <h3>No customers registered</h3>
+                <p>Switch to Add Customer on the left panel to add one.</p>
+              </div>`;
+            return;
+          }
+
+          list.innerHTML = cachedData.customers.map(c => `
+            <div class="record-row static-row ${flashRows ? 'flash' : ''}">
+              <div class="row-left">
+                <div class="row-top">
+                  <span class="row-title">${escapeHtml(c.name)}</span>
+                  <span class="pill">CUSTOMER</span>
+                </div>
+                <div class="row-meta">
+                  <span>ID ${escapeHtml(c.id)}</span>
+                </div>
+              </div>
+              <div class="right-tag">${escapeHtml(c.phone)}</div>
+            </div>`).join('');
+        }
+      }
+
+      // ---------- 1. Add Vehicle ----------
+      document.getElementById('panel-vehicle').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const idInput = document.getElementById('vehId');
+        const modelInput = document.getElementById('vehModel');
+        const priceInput = document.getElementById('vehPrice');
+
+        const id = idInput.value.trim();
+        const model = modelInput.value.trim();
+        const price = parseFloat(priceInput.value);
+        const extra = currentVehicleType === 'bike' ? 0 : parseInt(vehExtra.value, 10);
+
+        if (!id || !model || !Number.isFinite(price) || price <= 0) {
+          showToast('Enter a valid vehicle ID, model name, and price per day.', 'err');
+          return;
+        }
+        if (currentVehicleType !== 'bike' && (isNaN(extra) || extra < 1)) {
+          showToast('Enter a valid seat or passenger capacity.', 'err');
+          return;
+        }
+
+        const res = parseRes(await window.addVehicle(currentVehicleType, id, model, price, extra));
+        showToast(res.message, res.ok ? 'ok' : 'err');
+        if (res.ok) {
+          idInput.value = '';
+          modelInput.value = '';
+          priceInput.value = '';
+          currentView = 'vehicles';
+          viewTabs.dataset.active = 'vehicles';
+          viewTabs.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'vehicles'));
+          await refreshData();
+          idInput.focus();
+        }
+      });
+
+      // ---------- 2. Add Customer ----------
+      document.getElementById('panel-customer').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const idInput = document.getElementById('custId');
+        const nameInput = document.getElementById('custName');
+        const phoneInput = document.getElementById('custPhone');
+
+        const id = idInput.value.trim();
+        const name = nameInput.value.trim();
+        const phone = phoneInput.value.trim();
+
+        if (!id || !name || !phone) {
+          showToast('Enter a valid customer ID, name, and phone number.', 'err');
+          return;
+        }
+
+        const res = parseRes(await window.addCustomer(id, name, phone));
+        showToast(res.message, res.ok ? 'ok' : 'err');
+        if (res.ok) {
+          idInput.value = '';
+          nameInput.value = '';
+          phoneInput.value = '';
+          currentView = 'customers';
+          viewTabs.dataset.active = 'customers';
+          viewTabs.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'customers'));
+          await refreshData();
+          idInput.focus();
+        }
+      });
+
+      // ---------- 3. Rent Vehicle Modal ----------
+      const rentModal = document.getElementById('rentModal');
+      const rentVehId = document.getElementById('rentVehId');
+      const rentCustId = document.getElementById('rentCustId');
+      const rentDays = document.getElementById('rentDays');
+
+      function openRentModal(prefillVehicleId = '') {
+        rentVehId.value = prefillVehicleId;
+        rentCustId.value = '';
+        rentDays.value = '3';
+        rentModal.classList.add('open');
+        setTimeout(() => (prefillVehicleId ? rentCustId : rentVehId).focus(), 60);
+      }
+
+      function closeRentModal() {
+        rentModal.classList.remove('open');
+      }
+
+      document.getElementById('btnOpenRent').addEventListener('click', () => openRentModal(''));
+      document.getElementById('btnCloseRent').addEventListener('click', closeRentModal);
+      document.getElementById('btnCancelRent').addEventListener('click', closeRentModal);
+      rentModal.addEventListener('click', (e) => { if (e.target === rentModal) closeRentModal(); });
+
+      document.getElementById('rentForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const vId = rentVehId.value.trim();
+        const cId = rentCustId.value.trim();
+        const days = parseInt(rentDays.value, 10);
+
+        if (!vId || !cId || isNaN(days) || days < 1) {
+          showToast('Enter a vehicle ID, customer ID, and valid number of days.', 'err');
+          return;
+        }
+
+        const res = parseRes(await window.rentVehicle(vId, cId, days));
+        showToast(res.message, res.ok ? 'ok' : 'err');
+        if (res.ok) {
+          closeRentModal();
+          refreshData(true);
+        }
+      });
+
+      // ---------- 4. Return Vehicle Modal ----------
+      const returnModal = document.getElementById('returnModal');
+      const returnVehId = document.getElementById('returnVehId');
+
+      function openReturnModal(prefillVehicleId = '') {
+        returnVehId.value = prefillVehicleId;
+        returnModal.classList.add('open');
+        setTimeout(() => returnVehId.focus(), 60);
+      }
+
+      function closeReturnModal() {
+        returnModal.classList.remove('open');
+      }
+
+      document.getElementById('btnOpenReturn').addEventListener('click', () => openReturnModal(''));
+      document.getElementById('btnCloseReturn').addEventListener('click', closeReturnModal);
+      document.getElementById('btnCancelReturn').addEventListener('click', closeReturnModal);
+      returnModal.addEventListener('click', (e) => { if (e.target === returnModal) closeReturnModal(); });
+
+      document.getElementById('returnForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const vId = returnVehId.value.trim();
+        if (!vId) {
+          showToast('Enter a vehicle ID to return.', 'err');
+          return;
+        }
+
+        const res = parseRes(await window.returnVehicle(vId));
+        showToast(res.message, res.ok ? 'ok' : 'err');
+        if (res.ok) {
+          closeReturnModal();
+          refreshData(true);
+        }
+      });
+
+      // ---------- 5. Search Popup Modal ----------
+      const searchModal = document.getElementById('searchModal');
+      const searchInput = document.getElementById('searchInput');
+      const searchStage = document.getElementById('searchStage');
+
+      function openSearchModal() {
+        searchStage.innerHTML = '';
+        searchInput.value = '';
+        searchModal.classList.add('open');
+        setTimeout(() => searchInput.focus(), 60);
+      }
+
+      function closeSearchModal() {
+        searchModal.classList.remove('open');
+      }
+
+      document.getElementById('btnOpenSearch').addEventListener('click', openSearchModal);
+      document.getElementById('btnCloseSearch').addEventListener('click', closeSearchModal);
+      searchModal.addEventListener('click', (e) => { if (e.target === searchModal) closeSearchModal(); });
+
+      document.getElementById('searchForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = searchInput.value.trim();
+        if (!id) {
+          searchStage.innerHTML = '<div class="result-card not-found">Enter a vehicle or customer ID to search.</div>';
+          return;
+        }
+
+        searchStage.innerHTML = `
+          <div class="loader-box">
+            <div class="spinner"></div>
+            <span class="loader-text">Searching...</span>
+          </div>`;
+
+        const [res] = await Promise.all([
+          window.searchRecord(id).then(parseRes),
+          new Promise(r => setTimeout(r, 340))
+        ]);
+
+        if (!res.ok) {
+          searchStage.innerHTML = `<div class="result-card not-found">${escapeHtml(res.message)}</div>`;
+          return;
+        }
+
+        let html = '';
+        if (res.vehicle) {
+          const v = res.vehicle;
+          html += `
+            <div class="result-card">
+              <div class="result-top">
+                <span class="row-title">${escapeHtml(v.model)}</span>
+                <span class="pill ${v.rented ? '' : 'solid'}">${v.rented ? 'RENTED' : 'AVAILABLE'}</span>
+              </div>
+              <div class="result-grid">
+                <div class="result-stat">
+                  <span>Vehicle ID</span>
+                  <strong>${escapeHtml(v.id)}</strong>
+                </div>
+                <div class="result-stat">
+                  <span>Type</span>
+                  <strong>${escapeHtml(v.type)} (${escapeHtml(v.detail)})</strong>
+                </div>
+                <div class="result-stat">
+                  <span>Price / Day</span>
+                  <strong>${formatMoney(v.pricePerDay)}</strong>
+                </div>
+                <div class="result-stat">
+                  <span>${v.rented ? 'Rented By' : 'Status'}</span>
+                  <strong>${v.rented ? escapeHtml(v.rentedBy || 'Rented') : 'Ready'}</strong>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        if (res.customer) {
+          const c = res.customer;
+          html += `
+            <div class="result-card">
+              <div class="result-top">
+                <span class="row-title">${escapeHtml(c.name)}</span>
+                <span class="pill">CUSTOMER</span>
+              </div>
+              <div class="result-grid">
+                <div class="result-stat">
+                  <span>Customer ID</span>
+                  <strong>${escapeHtml(c.id)}</strong>
+                </div>
+                <div class="result-stat">
+                  <span>Phone</span>
+                  <strong>${escapeHtml(c.phone)}</strong>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        searchStage.innerHTML = html;
+      });
+
+      // ---------- Global Keyboard Shortcuts & Browser Lock ----------
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'F11') {
+          e.preventDefault();
+          toggleFullscreen();
+          return;
+        }
+
+        if (e.key === 'F5' || e.key === 'F12') {
+          e.preventDefault();
+          return;
+        }
+
+        if (e.ctrlKey || e.metaKey) {
+          const k = e.key.toLowerCase();
+          if (k === 'k') {
+            e.preventDefault();
+            openSearchModal();
+            return;
+          }
+          if (
+            ['+', '-', '=', '_', '0', 'r', 'p', 's', 'u'].includes(k) ||
+            ['Equal', 'Minus', 'Digit0', 'NumpadAdd', 'NumpadSubtract', 'Numpad0'].includes(e.code) ||
+            (e.shiftKey && ['i', 'j', 'c'].includes(k))
+          ) {
+            e.preventDefault();
+            return;
+          }
+        }
+
+        if (e.key === 'Escape') {
+          closeSearchModal();
+          closeRentModal();
+          closeReturnModal();
+        }
+      });
+
+      // ---------- Init ----------
+      window.addEventListener('DOMContentLoaded', () => {
+        resizeCanvas();
+        requestAnimationFrame(drawDots);
+        refreshData();
+        requestAnimationFrame(() => document.getElementById('app').classList.add('loaded'));
+      });
+    })();
+  </script>
+</body>
+</html>

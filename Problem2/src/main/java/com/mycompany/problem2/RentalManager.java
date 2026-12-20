@@ -27,61 +27,78 @@ public class RentalManager {
 
         return null;
     }
-
+    
+    public static boolean addCar(String vehicleID) {
+        if (searchVehicleID(vehicleID) != null) {
+            return false;
+        }
+        return true;
+    }
+    
     public static void addCar(String vehicleID, String modelName, double baseRentalPricePerDay, int numberOfSeats) {
         if (vehicleCount >= vehicles.length) {
             System.out.println("\nCan't add more vehicles (Limit 100)!");
             return;
         }
-        if (searchVehicleID(vehicleID) != null) {
-            System.out.println("\nError: Vehicle ID already exists.");
-            return;
-        }
+        
 
         vehicles[vehicleCount] = new Car(vehicleID, modelName, baseRentalPricePerDay, numberOfSeats);
         vehicleCount++;
         System.out.println("\nCar added successfully!");
     }
-
+    
+    public static boolean addBike(String vehicleID) {
+        if (searchVehicleID(vehicleID) != null) {
+            return false;
+        }
+        return true;
+    }
+    
     public static void addBike(String vehicleID, String modelName, double baseRentalPricePerDay) {
         if (vehicleCount >= vehicles.length) {
-            System.out.println("\nCan't add more vehicles (Limit 100)!");
             return;
         }
-        if (searchVehicleID(vehicleID) != null) {
-            System.out.println("\nError: Vehicle ID already exists.");
-            return;
-        }
+        
 
         vehicles[vehicleCount] = new Bike(vehicleID, modelName, baseRentalPricePerDay);
         vehicleCount++;
         System.out.println("\nBike added successfully!");
     }
-
+    
+    public static boolean addBus(String vehicleID) {
+        if (searchVehicleID(vehicleID) != null) {
+            System.out.println("\nError: Vehicle ID already exists.");
+            return false;
+        }
+        
+        return true;
+    }
+    
     public static void addBus(String vehicleID, String modelName, double baseRentalPricePerDay, int passengerCapacity) {
         if (vehicleCount >= vehicles.length) {
             System.out.println("\nCan't add more vehicles (Limit 100)!");
             return;
         }
-        if (searchVehicleID(vehicleID) != null) {
-            System.out.println("\nError: Vehicle ID already exists.");
-            return;
-        }
+        
 
         vehicles[vehicleCount] = new Bus(vehicleID, modelName, baseRentalPricePerDay, passengerCapacity);
         vehicleCount++;
         System.out.println("\nBus added successfully!");
     }
-
+    
+    public static boolean addCustomer(String customerID) {
+        if (searchCustomerID(customerID) != null) {
+            return false;
+        }
+        return true;
+    }
+            
     public static void addCustomer(String customerID, String name, String phoneNumber) {
         if (customerCount >= customers.length) {
             System.out.println("\nCan't add more customers (Limit 100)!");
             return;
         }
-        if (searchCustomerID(customerID) != null) {
-            System.out.println("\nError: Customer ID already exists.");
-            return;
-        }
+        
 
         customers[customerCount] = new Customer(customerID, name, phoneNumber);
         customerCount++;

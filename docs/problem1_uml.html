@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Problem 1 — Student Grade Management UML</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #fafafa;
+      background-image: radial-gradient(#d1d5db 1px, transparent 1px);
+      background-size: 24px 24px;
+      user-select: none;
+    }
+
+    #uml-svg {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+      shape-rendering: geometricPrecision;
+      text-rendering: geometricPrecision;
+    }
+
+    #uml-svg.dragging {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body>
+  <svg id="uml-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 460">
+  <defs>
+    <marker id="open-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#334155" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="composition" viewBox="0 0 18 12" refX="1" refY="6" markerWidth="16" markerHeight="11" orient="auto">
+      <path d="M 1 6 L 9 1 L 17 6 L 9 11 Z" fill="#1e293b" stroke="#1e293b" stroke-width="1.2" />
+    </marker>
+  </defs>
+
+  <style>
+    .shadow-rect { fill: #e2e8f0; }
+    .box { fill: #ffffff; stroke: #334155; stroke-width: 1.5; }
+    .hdr { fill: #f1f5f9; stroke: #334155; stroke-width: 1.5; }
+    .hdr-ui { fill: #eff6ff; stroke: #334155; stroke-width: 1.5; }
+    .divider { stroke: #cbd5e1; stroke-width: 1.2; }
+    .cls-name { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+    .stereotype { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #64748b; text-anchor: middle; }
+    .member { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; fill: #1e293b; }
+    .static { text-decoration: underline; }
+    .rel-line { fill: none; stroke: #334155; stroke-width: 1.6; }
+    .rel-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; fill: #475569; text-anchor: middle; }
+    .mult { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; font-weight: 600; fill: #334155; }
+  </style>
+
+  <!-- ==================== Class: Problem1 ==================== -->
+  <g transform="translate(30, 55)">
+    <rect class="shadow-rect" x="3" y="3" width="285" height="330" rx="6" />
+    <rect class="box" x="0" y="0" width="285" height="330" rx="6" />
+    <path class="hdr-ui" d="M 6 0 H 279 A 6 6 0 0 1 285 6 V 50 H 0 V 6 A 6 6 0 0 1 6 0 Z" />
+    <text class="stereotype" x="142.5" y="19">&laquo;main / UI&raquo;</text>
+    <text class="cls-name" x="142.5" y="39">Problem1</text>
+
+    <!-- Attributes -->
+    <text class="member static" x="14" y="74">~ input : Scanner</text>
+    <text class="member static" x="14" y="96">~ manager : StudentManager</text>
+    <line class="divider" x1="0" y1="112" x2="285" y2="112" />
+
+    <!-- Methods -->
+    <text class="member static" x="14" y="136">+ addNewStudent() : void</text>
+    <text class="member static" x="14" y="158">+ enterGrades() : void</text>
+    <text class="member static" x="14" y="180">+ calculateAverages() : void</text>
+    <text class="member static" x="14" y="202">+ displayAll() : void</text>
+    <text class="member static" x="14" y="224">+ searchStudent() : void</text>
+    <text class="member static" x="14" y="246">+ invalidInput() : void</text>
+    <text class="member static" x="14" y="268">+ clearScreen() : void</text>
+    <text class="member static" x="14" y="290">+ main(args : String[]) : void</text>
+  </g>
+
+  <!-- ==================== Class: StudentManager ==================== -->
+  <g transform="translate(425, 65)">
+    <rect class="shadow-rect" x="3" y="3" width="370" height="310" rx="6" />
+    <rect class="box" x="0" y="0" width="370" height="310" rx="6" />
+    <path class="hdr" d="M 6 0 H 364 A 6 6 0 0 1 370 6 V 44 H 0 V 6 A 6 6 0 0 1 6 0 Z" />
+    <text class="cls-name" x="185" y="28">StudentManager</text>
+
+    <!-- Attributes -->
+    <text class="member static" x="14" y="70">- students : ArrayList&lt;Student&gt;</text>
+    <text class="member static" x="14" y="92">- numberStudents : int</text>
+    <line class="divider" x1="0" y1="108" x2="370" y2="108" />
+
+    <!-- Methods -->
+    <text class="member static" x="14" y="132">+ getNumberStudents() : int</text>
+    <text class="member" x="14" y="154">+ addStudent(id : String) : boolean</text>
+    <text class="member" x="14" y="176">+ addStudent(id, name, subjects) : void</text>
+    <text class="member" x="14" y="198">+ enterGrades(id : String) : void</text>
+    <text class="member" x="14" y="220">+ calculateAllAverages() : void</text>
+    <text class="member" x="14" y="242">+ displayAllStudents() : void</text>
+    <text class="member" x="14" y="264">+ searchStudent(id : String) : Student</text>
+  </g>
+
+  <!-- ==================== Class: Student ==================== -->
+  <g transform="translate(910, 30)">
+    <rect class="shadow-rect" x="3" y="3" width="340" height="390" rx="6" />
+    <rect class="box" x="0" y="0" width="340" height="390" rx="6" />
+    <path class="hdr" d="M 6 0 H 334 A 6 6 0 0 1 340 6 V 44 H 0 V 6 A 6 6 0 0 1 6 0 Z" />
+    <text class="cls-name" x="170" y="28">Student</text>
+
+    <!-- Attributes -->
+    <text class="member static" x="14" y="70">~ input : Scanner</text>
+    <text class="member" x="14" y="92">- studentID : String</text>
+    <text class="member" x="14" y="114">- name : String</text>
+    <text class="member" x="14" y="136">- subjects : int</text>
+    <text class="member" x="14" y="158">- grades : float[]</text>
+    <text class="member" x="14" y="180">- average : float</text>
+    <line class="divider" x1="0" y1="196" x2="340" y2="196" />
+
+    <!-- Methods -->
+    <text class="member" x="14" y="220">+ Student(studentID, name, subjects)</text>
+    <text class="member" x="14" y="242">+ getStudentID() : String</text>
+    <text class="member" x="14" y="264">+ setGrades() : void</text>
+    <text class="member" x="14" y="286">+ avgScore() : float</text>
+    <text class="member" x="14" y="308">+ avgScore(check : boolean) : float</text>
+    <text class="member" x="14" y="330">+ getLetterGrade() : char</text>
+    <text class="member" x="14" y="352">+ setAverage(average : float) : void</text>
+    <text class="member" x="14" y="374">+ displayInfo() : void</text>
+  </g>
+
+  <!-- ==================== Relationships ==================== -->
+  <!-- Problem1 --> StudentManager (association via static manager field) -->
+  <line class="rel-line" x1="315" y1="220" x2="423" y2="220" marker-end="url(#open-arrow)" />
+  <text class="rel-label" x="369" y="210">manager</text>
+  <text class="mult" x="404" y="238">1</text>
+
+  <!-- StudentManager ◆--> Student (Composition / has-a) -->
+  <line class="rel-line" x1="795" y1="220" x2="908" y2="220" marker-start="url(#composition)" marker-end="url(#open-arrow)" />
+  <text class="rel-label" x="852" y="210">manages</text>
+  <text class="mult" x="812" y="240">1</text>
+  <text class="mult" x="870" y="240">0..100</text>
+</svg>
+
+  <script>
+    (function () {
+      const svg = document.getElementById("uml-svg");
+      const contentW = 1280;
+      const contentH = 460;
+
+      const MIN_ZOOM = 0.2;
+      const MAX_ZOOM = 12.0;
+
+      let vw = window.innerWidth;
+      let vh = window.innerHeight;
+      let vb = { x: 0, y: 0, w: contentW, h: contentH };
+
+      let isDragging = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      function updateViewBox() {
+        svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+      }
+
+      function fitToScreen() {
+        vw = window.innerWidth;
+        vh = window.innerHeight;
+        const pad = 80;
+        const scale = Math.min((vw - pad) / contentW, (vh - pad) / contentH, 1.15);
+        vb.w = vw / scale;
+        vb.h = vh / scale;
+        vb.x = (contentW - vb.w) / 2;
+        vb.y = (contentH - vb.h) / 2;
+        updateViewBox();
+      }
+
+      svg.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const rect = svg.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width;
+        const ny = (e.clientY - rect.top) / rect.height;
+
+        const svgX = vb.x + nx * vb.w;
+        const svgY = vb.y + ny * vb.h;
+
+        const zoomIn = e.deltaY < 0;
+        const factor = zoomIn ? 0.88 : 1 / 0.88;
+
+        const minW = vw / MAX_ZOOM;
+        const maxW = vw / MIN_ZOOM;
+        const newW = Math.max(minW, Math.min(maxW, vb.w * factor));
+        const newH = newW * (vh / vw);
+
+        vb.x = svgX - nx * newW;
+        vb.y = svgY - ny * newH;
+        vb.w = newW;
+        vb.h = newH;
+        updateViewBox();
+      }, { passive: false });
+
+      svg.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        svg.classList.add("dragging");
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        const dx = (e.clientX - lastX) * (vb.w / vw);
+        const dy = (e.clientY - lastY) * (vb.h / vh);
+        lastX = e.clientX;
+        lastY = e.clientY;
+        vb.x -= dx;
+        vb.y -= dy;
+        updateViewBox();
+      });
+
+      window.addEventListener("mouseup", () => {
+        isDragging = false;
+        svg.classList.remove("dragging");
+      });
+
+      svg.addEventListener("dblclick", fitToScreen);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "0") fitToScreen();
+      });
+
+      window.addEventListener("resize", () => {
+        const prevVw = vw;
+        const centerX = vb.x + vb.w / 2;
+        const centerY = vb.y + vb.h / 2;
+        const unitsPerPx = vb.w / prevVw;
+
+        vw = window.innerWidth;
+        vh = window.innerHeight;
+        vb.w = vw * unitsPerPx;
+        vb.h = vh * unitsPerPx;
+        vb.x = centerX - vb.w / 2;
+        vb.y = centerY - vb.h / 2;
+        updateViewBox();
+      });
+
+      fitToScreen();
+    })();
+  </script>
+</body>
+</html>

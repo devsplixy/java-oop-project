@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Student Grade Management</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #0b0b0b;
+      --surface-2: #121212;
+      --surface-3: #191919;
+      --border: #1e1e1e;
+      --border-strong: #2d2d2d;
+      --text: #f5f5f5;
+      --text-dim: #8c8c8c;
+      --text-muted: #525252;
+      --white: #ffffff;
+      --black: #050505;
+      --danger: #ef4444;
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-user-drag: none;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      touch-action: none;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #262626; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f3f; }
+
+    /* Main Frameless Shell */
+    .app {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      opacity: 0;
+      transition: opacity 0.2s var(--ease);
+    }
+
+    .app.loaded {
+      opacity: 1;
+    }
+
+    body.edge-flat .app {
+      border-color: transparent;
+    }
+
+    /* Custom Top Bar */
+    .topbar {
+      height: 38px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 16px;
+      z-index: 30;
+    }
+
+    .topbar-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--text);
+      pointer-events: none;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .win-btn {
+      width: 44px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.12s var(--ease), color 0.12s var(--ease);
+    }
+
+    .win-btn:hover {
+      background: #1b1b1b;
+      color: var(--white);
+    }
+
+    .win-btn.close:hover {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    /* Workspace Split */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 316px 1fr;
+      min-height: 0;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      overflow-y: auto;
+      z-index: 5;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .section-label svg {
+      color: var(--text-dim);
+    }
+
+    /* Sliding Tab Switcher */
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      margin-bottom: 20px;
+    }
+
+    .segmented-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      height: calc(100% - 6px);
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      transition: transform 0.2s var(--ease);
+      pointer-events: none;
+    }
+
+    .segmented[data-active="grades"] .segmented-thumb {
+      transform: translateX(100%);
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 6px;
+      cursor: pointer;
+      transition: color 0.15s var(--ease);
+    }
+
+    .seg-btn.active {
+      color: var(--white);
+    }
+
+    /* Form Panels */
+    .panel { display: none; }
+    .panel.active {
+      display: block;
+      animation: fadeUp 0.16s var(--ease) both;
+    }
+
+    .field { margin-bottom: 15px; }
+
+    .field label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      height: 39px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+      transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+    }
+
+    .input::placeholder { color: var(--text-muted); }
+
+    .input:focus {
+      border-color: var(--white);
+      background: #171717;
+    }
+
+    .field-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: -6px;
+      margin-bottom: 14px;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: 39px 1fr 39px;
+      align-items: center;
+      height: 39px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      overflow: hidden;
+      transition: border-color 0.15s var(--ease);
+    }
+
+    .stepper:focus-within {
+      border-color: var(--white);
+    }
+
+    .step-btn {
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 15px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.12s var(--ease), color 0.12s var(--ease);
+    }
+
+    .step-btn:hover { background: #1f1f1f; color: var(--white); }
+    .step-btn:active { background: #2c2c2c; }
+
+    .stepper input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+      -moz-appearance: textfield;
+    }
+
+    .stepper input::-webkit-outer-spin-button,
+    .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      height: 40px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 7px;
+      background: var(--white);
+      color: var(--black);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.14s var(--ease), transform 0.1s var(--ease);
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .sidebar-footer {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-outline {
+      width: 100%;
+      height: 39px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.14s var(--ease), border-color 0.14s var(--ease), transform 0.1s var(--ease);
+    }
+
+    .btn-outline:hover {
+      background: #161616;
+      border-color: #4a4a4a;
+    }
+
+    .btn-outline:active { transform: scale(0.985); }
+    .btn-outline.loading svg { animation: spin 0.6s linear infinite; }
+
+    /* Right Panel with Interactive Dot Canvas */
+    .main {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    #dotCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .main-bar {
+      position: relative;
+      z-index: 2;
+      height: 56px;
+      flex-shrink: 0;
+      background: rgba(11, 11, 11, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .main-bar-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .search-trigger {
+      flex: 1;
+      max-width: 380px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.14s var(--ease), color 0.14s var(--ease);
+    }
+
+    .search-trigger:hover {
+      border-color: #4c4c4c;
+      color: var(--text-dim);
+    }
+
+    .search-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      background: #1b1b1b;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 2px 5px;
+    }
+
+    .counter {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .counter strong {
+      color: var(--white);
+      font-size: 13px;
+      margin-left: 6px;
+    }
+
+    /* Student List */
+    .list-wrap {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 26px 32px;
+    }
+
+    .student-list {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .student-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 15px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
+      transition: background 0.14s var(--ease), transform 0.14s var(--ease);
+      animation: fadeUp 0.2s var(--ease) both;
+    }
+
+    .student-row:hover {
+      background: rgba(255, 255, 255, 0.045);
+      transform: translateX(3px);
+    }
+
+    .student-row.flash {
+      animation: rowFlash 0.45s var(--ease);
+    }
+
+    .row-left { min-width: 0; }
+
+    .row-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+
+    .student-name {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-meta .dot { color: var(--text-muted); }
+
+    .grade-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      background: #151515;
+    }
+
+    .grade-pill.top {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+
+    .avg-tag {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      background: rgba(11, 11, 11, 0.9);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 11px;
+      transition: border-color 0.14s var(--ease), color 0.14s var(--ease);
+    }
+
+    .student-row:hover .avg-tag {
+      border-color: #525252;
+      color: var(--white);
+    }
+
+    .empty-state {
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-dim);
+    }
+
+    .empty-state h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .empty-state p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Modals (Search & Enter Grades) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.74);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s var(--ease);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      transform: translateY(8px) scale(0.98);
+      transition: transform 0.18s var(--ease);
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .modal-head-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .modal-head-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-close {
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-dim);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.12s var(--ease), color 0.12s var(--ease);
+    }
+
+    .modal-close:hover { background: #1f1f1f; color: var(--white); }
+
+    .modal-body { padding: 16px; }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .modal-footer .btn-outline,
+    .modal-footer .btn-primary {
+      width: auto;
+      margin-top: 0;
+      height: 36px;
+      padding: 0 16px;
+    }
+
+    /* Scrollable Per-Subject Grade Inputs */
+    .grades-scroll {
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .grade-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .grade-row label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      letter-spacing: 0.04em;
+    }
+
+    .grade-row input {
+      height: 36px;
+      font-family: var(--font-mono);
+    }
+
+    /* Search Modal Specifics */
+    .search-form { display: flex; gap: 8px; }
+    .search-form .btn-primary {
+      width: auto;
+      margin-top: 0;
+      height: 39px;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .search-stage { margin-top: 14px; }
+
+    .loader-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      animation: fadeUp 0.14s var(--ease) both;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #2b2b2b;
+      border-top-color: var(--white);
+      animation: spin 0.55s linear infinite;
+    }
+
+    .loader-text {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .result-card {
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      animation: fadeUp 0.16s var(--ease) both;
+    }
+
+    .result-card.not-found {
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .result-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+    }
+
+    .result-stat span {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .result-stat strong {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--white);
+    }
+
+    /* Toasts */
+    .toast-wrap {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast {
+      min-width: 230px;
+      max-width: 340px;
+      padding: 11px 14px;
+      border-radius: 7px;
+      background: #121212;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      animation: toastIn 0.18s var(--ease) both;
+    }
+
+    .toast.err {
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .toast.out {
+      animation: toastOut 0.15s var(--ease) forwards;
+    }
+
+    .toast-bar {
+      width: 3px;
+      height: 16px;
+      border-radius: 99px;
+      flex-shrink: 0;
+      background: var(--white);
+    }
+
+    .toast.err .toast-bar {
+      background: var(--danger);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes rowFlash {
+      0%   { background: rgba(255, 255, 255, 0.11); }
+      100% { background: transparent; }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes toastOut {
+      to { opacity: 0; transform: translateY(4px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Custom Draggable Top Bar -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-title">Student Grade Management</div>
+      <div class="topbar-controls">
+        <button class="win-btn" id="btnMin" type="button" title="Minimize" aria-label="Minimize">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2">
+            <line x1="1" y1="5" x2="9" y2="5"/>
+          </svg>
+        </button>
+        <button class="win-btn" id="btnMax" type="button" title="Maximize" aria-label="Maximize">
+          <svg id="maxIcon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="1.5" y="1.5" width="7" height="7"/>
+          </svg>
+        </button>
+        <button class="win-btn close" id="btnClose" type="button" title="Close" aria-label="Close">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M1.8 1.8L8.2 8.2M8.2 1.8L1.8 8.2"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <div>
+          <div class="section-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <line x1="19" y1="8" x2="19" y2="14"/>
+              <line x1="22" y1="11" x2="16" y2="11"/>
+            </svg>
+            <span id="sidebarTitle">New Entry</span>
+          </div>
+
+          <div class="segmented" id="segmented" data-active="add">
+            <div class="segmented-thumb"></div>
+            <button class="seg-btn active" data-tab="add" type="button">Add Student</button>
+            <button class="seg-btn" data-tab="grades" type="button">Enter Grades</button>
+          </div>
+
+          <!-- Panel 1: Add Student -->
+          <form class="panel active" id="panel-add">
+            <div class="field">
+              <label for="addId">Student ID</label>
+              <input class="input" id="addId" placeholder="20251096" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="addName">Student Name</label>
+              <input class="input" id="addName" placeholder="Full name" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="addSubjects">Subjects</label>
+              <div class="stepper">
+                <button class="step-btn" id="stepMinus" type="button">&minus;</button>
+                <input id="addSubjects" type="number" min="1" max="50" value="5" />
+                <button class="step-btn" id="stepPlus" type="button">+</button>
+              </div>
+            </div>
+            <button class="btn-primary" type="submit">Add Student</button>
+          </form>
+
+          <!-- Panel 2: Enter Grades (Opens Per-Subject Popup) -->
+          <form class="panel" id="panel-grades">
+            <div class="field">
+              <label for="gradeId">Student ID</label>
+              <input class="input" id="gradeId" placeholder="Existing student ID" autocomplete="off" />
+            </div>
+            <p class="field-note">Opens a grade sheet with an input field for each subject registered to this student.</p>
+            <button class="btn-primary" type="submit">Open Grade Sheet</button>
+          </form>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="btn-outline" id="btnCalc" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2"/>
+              <line x1="8" y1="6" x2="16" y2="6"/>
+              <line x1="8" y1="14" x2="8" y2="14"/>
+              <line x1="12" y1="14" x2="12" y2="14"/>
+              <line x1="16" y1="14" x2="16" y2="14"/>
+              <line x1="8" y1="18" x2="8" y2="18"/>
+              <line x1="12" y1="18" x2="12" y2="18"/>
+              <line x1="16" y1="18" x2="16" y2="18"/>
+            </svg>
+            Calculate All Averages
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Main Panel -->
+      <main class="main" id="mainArea">
+        <canvas id="dotCanvas"></canvas>
+
+        <div class="main-bar">
+          <div class="main-bar-title">Students</div>
+
+          <button class="search-trigger" id="btnOpenSearch" type="button">
+            <span class="search-trigger-left">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <span>Search student by ID...</span>
+            </span>
+            <span class="kbd">Ctrl K</span>
+          </button>
+
+          <div class="counter">
+            STUDENTS:<strong id="statCount">0</strong>
+          </div>
+        </div>
+
+        <div class="list-wrap">
+          <div class="student-list" id="studentsList">
+            <div class="empty-state">
+              <h3>No students recorded</h3>
+              <p>Add a student from the left panel to begin.</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Enter Grades Popup Modal -->
+  <div class="modal-backdrop" id="gradesModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Enter Grades">
+      <div class="modal-head">
+        <div class="modal-title-group">
+          <span class="modal-head-title">Enter Grades</span>
+          <span class="modal-head-sub" id="gradesModalSub"></span>
+        </div>
+        <button class="modal-close" id="btnCloseGrades" type="button" aria-label="Close">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M1.8 1.8L8.2 8.2M8.2 1.8L1.8 8.2"/>
+          </svg>
+        </button>
+      </div>
+      <form id="gradesModalForm">
+        <div class="modal-body">
+          <div class="grades-scroll" id="gradesContainer"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-outline" id="btnCancelGrades" type="button">Cancel</button>
+          <button class="btn-primary" type="submit">Save Grades</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Search Popup Modal -->
+  <div class="modal-backdrop" id="searchModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Search Student">
+      <div class="modal-head">
+        <span class="modal-head-title">Search Student</span>
+        <button class="modal-close" id="btnCloseSearch" type="button" aria-label="Close">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M1.8 1.8L8.2 8.2M8.2 1.8L1.8 8.2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form class="search-form" id="searchForm">
+          <input class="input" id="searchInput" placeholder="Enter Student ID..." autocomplete="off" />
+          <button class="btn-primary" type="submit">Search</button>
+        </form>
+        <div class="search-stage" id="searchStage"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    (() => {
+      let cachedStudents = [];
+      let activeGradeStudent = null;
+
+      // ---------- Desktop App Lock (No Right Click, No Zoom, No Browser Shortcuts) ----------
+      document.addEventListener('contextmenu', (e) => e.preventDefault());
+      document.addEventListener('dragstart', (e) => e.preventDefault());
+      document.addEventListener('gesturestart', (e) => e.preventDefault());
+      window.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || e.metaKey) e.preventDefault();
+      }, { passive: false });
+
+      // ---------- Custom Top Bar (Drag Threshold + Reliable Double-Click Maximize) ----------
+      const maxIcon = document.getElementById('maxIcon');
+      function updateWindowStateUI(state) {
+        const flat = state === 'max' || state === 'fullscreen';
+        document.body.classList.toggle('edge-flat', flat);
+        if (flat) {
+          maxIcon.innerHTML = '<rect x="1.5" y="3" width="5.5" height="5.5"/><path d="M3 3V1.5H8.5V7H7"/>';
+        } else {
+          maxIcon.innerHTML = '<rect x="1.5" y="1.5" width="7" height="7"/>';
+        }
+      }
+
+      async function toggleMaximize() {
+        if (!window.winMaximize) return;
+        const state = await window.winMaximize();
+        updateWindowStateUI(state);
+      }
+
+      async function toggleFullscreen() {
+        if (!window.winFullscreen) return;
+        const state = await window.winFullscreen();
+        updateWindowStateUI(state);
+      }
+
+      let dragPending = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+
+      const topbar = document.getElementById('topbar');
+      topbar.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || e.target.closest('.topbar-controls')) return;
+        dragPending = true;
+        dragStartX = e.screenX;
+        dragStartY = e.screenY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragPending) return;
+        if (Math.hypot(e.screenX - dragStartX, e.screenY - dragStartY) >= 4) {
+          dragPending = false;
+          window.winDrag?.();
+        }
+      });
+      window.addEventListener('mouseup', () => { dragPending = false; });
+      window.addEventListener('blur', () => { dragPending = false; });
+      topbar.addEventListener('dblclick', (e) => {
+        if (e.target.closest('.topbar-controls')) return;
+        dragPending = false;
+        toggleMaximize();
+      });
+
+      document.getElementById('btnMin').addEventListener('click', () => window.winMinimize?.());
+      document.getElementById('btnMax').addEventListener('click', toggleMaximize);
+      document.getElementById('btnClose').addEventListener('click', () => window.winClose?.());
+
+      // ---------- Interactive Hover Dot Grid ----------
+      const canvas = document.getElementById('dotCanvas');
+      const mainArea = document.getElementById('mainArea');
+      const ctx = canvas.getContext('2d');
+      const SPACING = 24;
+      const RADIUS = 140;
+      let width = 0, height = 0, dpr = 1;
+      const targetMouse = { x: -9999, y: -9999, inside: false };
+      const smoothMouse = { x: -9999, y: -9999 };
+
+      function resizeCanvas() {
+        const rect = mainArea.getBoundingClientRect();
+        dpr = window.devicePixelRatio || 1;
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('mousemove', (e) => {
+        const rect = mainArea.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+          if (!targetMouse.inside) {
+            smoothMouse.x = x;
+            smoothMouse.y = y;
+          }
+          targetMouse.x = x;
+          targetMouse.y = y;
+          targetMouse.inside = true;
+        } else {
+          targetMouse.inside = false;
+        }
+      });
+
+      function drawDots() {
+        if (targetMouse.inside) {
+          smoothMouse.x += (targetMouse.x - smoothMouse.x) * 0.16;
+          smoothMouse.y += (targetMouse.y - smoothMouse.y) * 0.16;
+        } else {
+          smoothMouse.x += (-9999 - smoothMouse.x) * 0.08;
+          smoothMouse.y += (-9999 - smoothMouse.y) * 0.08;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (let y = SPACING / 2; y < height; y += SPACING) {
+          for (let x = SPACING / 2; x < width; x += SPACING) {
+            let dx = x - smoothMouse.x;
+            let dy = y - smoothMouse.y;
+            let dist = Math.hypot(dx, dy);
+
+            let drawX = x;
+            let drawY = y;
+            let r = 1.05;
+            let alpha = 0.16;
+
+            if (dist < RADIUS && dist > 0.001) {
+              const t = 1 - dist / RADIUS;
+              const ease = t * t * (3 - 2 * t);
+              const push = ease * 5.5;
+              drawX += (dx / dist) * push;
+              drawY += (dy / dist) * push;
+              r = 1.05 + ease * 1.45;
+              alpha = 0.16 + ease * 0.68;
+            }
+
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(drawX, drawY, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        requestAnimationFrame(drawDots);
+      }
+
+      // ---------- Helpers ----------
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function parseRes(res) {
+        return typeof res === 'string' ? JSON.parse(res) : res;
+      }
+
+      function gradeBadge(letter) {
+        if (!letter || letter === '-') return '';
+        const safe = escapeHtml(letter);
+        const cls = safe === 'A' ? 'grade-pill top' : 'grade-pill';
+        return `<span class="${cls}">GRADE ${safe}</span>`;
+      }
+
+      function showToast(text, type = 'ok') {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.innerHTML = `<span class="toast-bar"></span><span>${escapeHtml(text)}</span>`;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.classList.add('out');
+          setTimeout(() => el.remove(), 160);
+        }, 2600);
+      }
+
+      // ---------- Sidebar Tabs & Stepper ----------
+      const segmented = document.getElementById('segmented');
+      const sidebarTitle = document.getElementById('sidebarTitle');
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          segmented.dataset.active = tab;
+          document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('panel-' + tab).classList.add('active');
+          sidebarTitle.textContent = tab === 'add' ? 'New Entry' : 'Record Grades';
+        });
+      });
+
+      function stepSubjects(delta) {
+        const input = document.getElementById('addSubjects');
+        const current = parseInt(input.value, 10) || 1;
+        input.value = Math.min(50, Math.max(1, current + delta));
+      }
+      document.getElementById('stepMinus').addEventListener('click', () => stepSubjects(-1));
+      document.getElementById('stepPlus').addEventListener('click', () => stepSubjects(1));
+
+      // ---------- Render & Refresh Students ----------
+      async function refreshStudents(flashRows = false) {
+        try {
+          const data = parseRes(await window.getStudents());
+          cachedStudents = data.students || [];
+          renderStudents(data, flashRows);
+        } catch (e) {
+          setTimeout(() => refreshStudents(flashRows), 150);
+        }
+      }
+
+      function renderStudents(data, flashRows = false) {
+        const list = document.getElementById('studentsList');
+        document.getElementById('statCount').textContent = data.count;
+
+        if (!data.students || data.students.length === 0) {
+          list.innerHTML = `
+            <div class="empty-state">
+              <h3>No students recorded</h3>
+              <p>Add a student from the left panel to begin.</p>
+            </div>`;
+          return;
+        }
+
+        list.innerHTML = data.students.map(s => {
+          const avgText = s.average < 0 ? 'PENDING' : `AVG ${Number(s.average).toFixed(2)}`;
+          const subjectLabel = s.subjects === 1 ? '1 Subject' : `${s.subjects} Subjects`;
+          return `
+            <div class="student-row ${flashRows ? 'flash' : ''}">
+              <div class="row-left">
+                <div class="row-top">
+                  <span class="student-name">${escapeHtml(s.name)}</span>
+                  ${gradeBadge(s.letter)}
+                </div>
+                <div class="row-meta">
+                  <span>ID ${escapeHtml(s.id)}</span>
+                  <span class="dot">&bull;</span>
+                  <span>${subjectLabel}</span>
+                </div>
+              </div>
+              <div class="avg-tag">${avgText}</div>
+            </div>`;
+        }).join('');
+      }
+
+      // ---------- 1. Add Student ----------
+      document.getElementById('panel-add').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const idInput = document.getElementById('addId');
+        const nameInput = document.getElementById('addName');
+        const subjInput = document.getElementById('addSubjects');
+
+        const id = idInput.value.trim();
+        const name = nameInput.value.trim();
+        const subjects = parseInt(subjInput.value, 10);
+
+        if (!id || !name || isNaN(subjects) || subjects < 1) {
+          showToast('Enter a valid ID, name, and subject count.', 'err');
+          return;
+        }
+
+        const res = parseRes(await window.addStudent(id, name, subjects));
+        showToast(res.message, res.ok ? 'ok' : 'err');
+        if (res.ok) {
+          idInput.value = '';
+          nameInput.value = '';
+          subjInput.value = '5';
+          await refreshStudents();
+          idInput.focus();
+        }
+      });
+
+      // ---------- 2. Enter Grades Popup ----------
+      const gradesModal = document.getElementById('gradesModal');
+      const gradesContainer = document.getElementById('gradesContainer');
+      const gradesModalSub = document.getElementById('gradesModalSub');
+
+      function closeGradesModal() {
+        gradesModal.classList.remove('open');
+        activeGradeStudent = null;
+      }
+
+      document.getElementById('btnCloseGrades').addEventListener('click', closeGradesModal);
+      document.getElementById('btnCancelGrades').addEventListener('click', closeGradesModal);
+      gradesModal.addEventListener('click', (e) => {
+        if (e.target === gradesModal) closeGradesModal();
+      });
+
+      document.getElementById('panel-grades').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('gradeId').value.trim();
+        if (!id) {
+          showToast('Please enter a student ID.', 'err');
+          return;
+        }
+
+        await refreshStudents();
+        const student = cachedStudents.find(s => s.id === id);
+        if (!student) {
+          showToast('Student not found!', 'err');
+          return;
+        }
+
+        activeGradeStudent = student;
+        const subjectText = student.subjects === 1 ? '1 Subject' : `${student.subjects} Subjects`;
+        gradesModalSub.textContent = `${student.name}  •  ID ${student.id}  •  ${subjectText}`;
+
+        let fieldsHtml = '';
+        for (let i = 0; i < student.subjects; i++) {
+          fieldsHtml += `
+            <div class="grade-row">
+              <label for="subjGrade-${i}">Subject ${i + 1}</label>
+              <input class="input grade-field" id="subjGrade-${i}" type="number" step="any" placeholder="0 - 100" autocomplete="off" />
+            </div>`;
+        }
+        gradesContainer.innerHTML = fieldsHtml;
+
+        // Pressing Enter moves to the next grade input until the last one
+        const inputs = Array.from(gradesContainer.querySelectorAll('.grade-field'));
+        inputs.forEach((inp, idx) => {
+          inp.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' && idx < inputs.length - 1) {
+              ev.preventDefault();
+              inputs[idx + 1].focus();
+            }
+          });
+        });
+
+        gradesModal.classList.add('open');
+        setTimeout(() => inputs[0]?.focus(), 60);
+      });
+
+      document.getElementById('gradesModalForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!activeGradeStudent) return;
+
+        const inputs = Array.from(gradesContainer.querySelectorAll('.grade-field'));
+        const grades = [];
+        for (let i = 0; i < inputs.length; i++) {
+          const val = inputs[i].value.trim();
+          const num = Number(val);
+          if (val === '' || !Number.isFinite(num)) {
+            showToast(`Enter a valid grade for Subject ${i + 1}.`, 'err');
+            inputs[i].focus();
+            return;
+          }
+          grades.push(num);
+        }
+
+        const res = parseRes(await window.enterGrades(activeGradeStudent.id, grades.join(',')));
+        showToast(res.message, res.ok ? 'ok' : 'err');
+        if (res.ok) {
+          closeGradesModal();
+          refreshStudents(true);
+        }
+      });
+
+      // ---------- 3. Calculate All Averages ----------
+      document.getElementById('btnCalc').addEventListener('click', async () => {
+        const btn = document.getElementById('btnCalc');
+        btn.classList.add('loading');
+        const [res] = await Promise.all([
+          window.calculateAverages().then(parseRes),
+          new Promise(r => setTimeout(r, 240))
+        ]);
+        btn.classList.remove('loading');
+        showToast(res.message, res.ok ? 'ok' : 'err');
+        if (res.ok) refreshStudents(true);
+      });
+
+      // ---------- 4. Search Student Popup ----------
+      const searchModal = document.getElementById('searchModal');
+      const searchInput = document.getElementById('searchInput');
+      const searchStage = document.getElementById('searchStage');
+
+      function openSearchModal() {
+        searchStage.innerHTML = '';
+        searchInput.value = '';
+        searchModal.classList.add('open');
+        setTimeout(() => searchInput.focus(), 60);
+      }
+
+      function closeSearchModal() {
+        searchModal.classList.remove('open');
+      }
+
+      document.getElementById('btnOpenSearch').addEventListener('click', openSearchModal);
+      document.getElementById('btnCloseSearch').addEventListener('click', closeSearchModal);
+      searchModal.addEventListener('click', (e) => {
+        if (e.target === searchModal) closeSearchModal();
+      });
+
+      function parseSearchInfo(message) {
+        const getField = (label) => {
+          const match = message.match(new RegExp(`${label}:\\s*(.+)`, 'i'));
+          return match ? match[1].trim() : null;
+        };
+        return {
+          id: getField('ID'),
+          name: getField('Name'),
+          average: getField('Average'),
+          letter: getField('Letter Grade')
+        };
+      }
+
+      document.getElementById('searchForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = searchInput.value.trim();
+
+        if (!id) {
+          searchStage.innerHTML = `<div class="result-card not-found">Enter a student ID to search.</div>`;
+          return;
+        }
+
+        searchStage.innerHTML = `
+          <div class="loader-box">
+            <div class="spinner"></div>
+            <span class="loader-text">Searching...</span>
+          </div>`;
+
+        const [res] = await Promise.all([
+          window.searchStudent(id).then(parseRes),
+          new Promise(r => setTimeout(r, 340))
+        ]);
+
+        if (!res.ok) {
+          searchStage.innerHTML = `<div class="result-card not-found">${escapeHtml(res.message)}</div>`;
+          return;
+        }
+
+        const info = parseSearchInfo(res.message);
+        if (info.id && info.name) {
+          const avgFormatted = isNaN(Number(info.average)) ? info.average : Number(info.average).toFixed(2);
+          searchStage.innerHTML = `
+            <div class="result-card">
+              <div class="result-top">
+                <span class="student-name">${escapeHtml(info.name)}</span>
+                ${gradeBadge(info.letter)}
+              </div>
+              <div class="result-grid">
+                <div class="result-stat">
+                  <span>Student ID</span>
+                  <strong>${escapeHtml(info.id)}</strong>
+                </div>
+                <div class="result-stat">
+                  <span>Average Score</span>
+                  <strong>${escapeHtml(avgFormatted)}</strong>
+                </div>
+              </div>
+            </div>`;
+        } else {
+          searchStage.innerHTML = `<div class="result-card" style="white-space:pre-line;font-size:12.5px;">${escapeHtml(res.message)}</div>`;
+        }
+      });
+
+      // ---------- Global Shortcuts & Browser Lock ----------
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'F11') {
+          e.preventDefault();
+          toggleFullscreen();
+          return;
+        }
+
+        if (e.key === 'F5' || e.key === 'F12') {
+          e.preventDefault();
+          return;
+        }
+
+        if (e.ctrlKey || e.metaKey) {
+          const k = e.key.toLowerCase();
+          if (k === 'k') {
+            e.preventDefault();
+            openSearchModal();
+            return;
+          }
+          if (
+            ['+', '-', '=', '_', '0', 'r', 'p', 's', 'u'].includes(k) ||
+            ['Equal', 'Minus', 'Digit0', 'NumpadAdd', 'NumpadSubtract', 'Numpad0'].includes(e.code) ||
+            (e.shiftKey && ['i', 'j', 'c'].includes(k))
+          ) {
+            e.preventDefault();
+            return;
+          }
+        }
+
+        if (e.key === 'Escape') {
+          closeSearchModal();
+          closeGradesModal();
+        }
+      });
+
+      // ---------- Init ----------
+      window.addEventListener('DOMContentLoaded', () => {
+        resizeCanvas();
+        requestAnimationFrame(drawDots);
+        refreshStudents();
+        requestAnimationFrame(() => document.getElementById('app').classList.add('loaded'));
+      });
+    })();
+  </script>
+</body>
+</html>
