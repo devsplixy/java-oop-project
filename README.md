@@ -1,5 +1,5 @@
-# Object-Oriented-Programming-Project
--Java course project solving two advanced problems on core language concepts.
+# Object-Oriented Programming
+-Java course project solving two advanced problems on core language concepts (+gui bonus).
 
 | Contributers | ID | GitHub |
 |------|------|------|
