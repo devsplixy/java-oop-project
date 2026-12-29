@@ -15,8 +15,6 @@ This repository contains two OOP problems implemented in Java (Maven/NetBeans pr
 
 ---
 
-## Code explanation (what we used and why)
-
 ### Problem 1 (Student Grade Management)
 
 **Main classes**
